@@ -11,6 +11,7 @@ public final class ServerConfig {
     public boolean collectExperience = true;
     public boolean enableBulkDistribution = true;
     public int maxBulkSlots = 36;
+    public boolean enableLinkedChests = true;
 
     public static void load() {
         instance = new ConfigFile<>(Platform.getConfigFolder().resolve("furnacedistributor-server.json"),

@@ -40,12 +40,20 @@ public final class KeyBindings {
     public static final KeyMapping BULK_KEY = new KeyMapping(
             "key.furnacedistributor.bulk", InputConstants.Type.KEYBOARD, InputConstants.KEY_B, CATEGORY);
 
+    public static final KeyMapping LINK_CHEST_KEY = new KeyMapping(
+            "key.furnacedistributor.link_chest", InputConstants.Type.KEYBOARD, InputConstants.KEY_K, CATEGORY);
+
+    public static final KeyMapping AREAS_KEY = new KeyMapping(
+            "key.furnacedistributor.areas", InputConstants.Type.KEYBOARD, InputConstants.KEY_H, CATEGORY);
+
     public static void register() {
         KeyMappingRegistry.register(DISTRIBUTE_KEY);
         KeyMappingRegistry.register(COLLECT_KEY);
         KeyMappingRegistry.register(CANCEL_KEY);
         KeyMappingRegistry.register(SETTINGS_KEY);
         KeyMappingRegistry.register(BULK_KEY);
+        KeyMappingRegistry.register(LINK_CHEST_KEY);
+        KeyMappingRegistry.register(AREAS_KEY);
     }
 
     private KeyBindings() {

@@ -58,6 +58,8 @@ public final class RegressionChecks {
         inventory();
         checks += FurnaceTransferChecks.run();
         packets();
+        containerTransfer();
+        checks += com.thonyy.furnacedistributor.client.SavedAreasChecks.run();
         checks += BulkChecks.run();
         checks += com.thonyy.furnacedistributor.client.BulkUiChecks.run(Path.of(arguments[0]));
         collectionArea();
@@ -374,6 +376,30 @@ public final class RegressionChecks {
                 "item stack limits");
     }
 
+    private static void containerTransfer() {
+        var chest = new net.minecraft.world.SimpleContainer(4);
+        chest.setItem(1, new ItemStack(Items.IRON_INGOT, 60));
+        ItemStack remaining = new ItemStack(Items.IRON_INGOT, 10);
+        check(ContainerTransfer.insert(chest, remaining) == 10 && remaining.isEmpty()
+                && chest.getItem(1).getCount() == 64 && chest.getItem(0).getCount() == 6, "fills existing stacks before empty slots");
+        ItemStack named = new ItemStack(Items.IRON_INGOT, 5);
+        named.set(DataComponents.CUSTOM_NAME, Component.literal("special"));
+        ContainerTransfer.insert(chest, named);
+        check(named.isEmpty() && chest.getItem(2).getCount() == 5 && chest.getItem(0).getCount() == 6,
+                "different components never merge");
+        ItemStack pearls = new ItemStack(Items.ENDER_PEARL, 40);
+        check(ContainerTransfer.insert(chest, pearls) == 16 && pearls.getCount() == 24 && chest.getItem(3).getCount() == 16,
+                "item stack limit respected and the rest returned");
+        check(ContainerTransfer.insert(chest, pearls) == 0 && pearls.getCount() == 24, "full container moves nothing");
+        var picky = new net.minecraft.world.SimpleContainer(2) {
+            @Override public boolean canPlaceItem(int slot, ItemStack stack) { return slot == 1; }
+            @Override public int getMaxStackSize() { return 8; }
+        };
+        ItemStack coal = new ItemStack(Items.COAL, 20);
+        check(ContainerTransfer.insert(picky, coal) == 8 && picky.getItem(0).isEmpty() && picky.getItem(1).getCount() == 8
+                && coal.getCount() == 12, "slot rules and container stack limits respected");
+    }
+
     private static void packets() {
         BlockPos first = new BlockPos(-30000000, -64, 30000000);
         BlockPos second = new BlockPos(30000000, 319, -30000000);
@@ -389,6 +415,19 @@ public final class RegressionChecks {
             check(buffer.readableBytes() == 16, "collection wire format preserved");
             check(CollectPacket.STREAM_CODEC.decode(buffer).equals(collection), "collection packet round trip");
             check(!buffer.isReadable(), "no unexpected payload data");
+            buffer.clear();
+            BlockPos chest = new BlockPos(12, -60, -7);
+            var chestCollect = new com.thonyy.furnacedistributor.network.ChestCollectPacket(first, second, chest);
+            com.thonyy.furnacedistributor.network.ChestCollectPacket.STREAM_CODEC.encode(buffer, chestCollect);
+            check(buffer.readableBytes() == 24, "chest collection is three positions");
+            check(com.thonyy.furnacedistributor.network.ChestCollectPacket.STREAM_CODEC.decode(buffer).equals(chestCollect)
+                    && !buffer.isReadable(), "chest collection packet round trip");
+            buffer.clear();
+            var supply = new com.thonyy.furnacedistributor.network.ChestSupplyPacket(first, second, chest,
+                    net.minecraft.resources.Identifier.withDefaultNamespace("the_nether"));
+            com.thonyy.furnacedistributor.network.ChestSupplyPacket.STREAM_CODEC.encode(buffer, supply);
+            check(com.thonyy.furnacedistributor.network.ChestSupplyPacket.STREAM_CODEC.decode(buffer).equals(supply)
+                    && !buffer.isReadable(), "chest supply packet round trip");
         } finally {
             buffer.release();
         }

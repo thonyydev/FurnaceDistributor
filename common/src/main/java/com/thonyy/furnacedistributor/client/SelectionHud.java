@@ -65,11 +65,18 @@ public final class SelectionHud {
                     (distributing ? KeyBindings.DISTRIBUTE_KEY : KeyBindings.COLLECT_KEY).getTranslatedKeyMessage(),
                     KeyBindings.CANCEL_KEY.getTranslatedKeyMessage()), 0xCCCCCC));
         } else if (SelectionFeedback.isConfirmed(false) || SelectionFeedback.hasTip()) {
-            rows.add(new Row(Component.translatable("hud.furnacedistributor.area_saved",
-                    SelectionFeedback.getFurnaceCount()).withStyle(style -> style.withBold(true)), 0x55FFFF));
+            String name = FurnaceSelectionHandler.getActiveName();
+            Component title = name == null
+                    ? Component.translatable("hud.furnacedistributor.area_saved", SelectionFeedback.getFurnaceCount())
+                    : Component.translatable("hud.furnacedistributor.named_area", name, SelectionFeedback.getFurnaceCount());
+            rows.add(new Row(title.copy().withStyle(style -> style.withBold(true)), 0x55FFFF));
             rows.add(new Row(Component.translatable("hud.furnacedistributor.area_controls",
                     KeyBindings.COLLECT_KEY.getTranslatedKeyMessage(), mc.options.keyShift.getTranslatedKeyMessage(),
                     KeyBindings.DISTRIBUTE_KEY.getTranslatedKeyMessage(), KeyBindings.CANCEL_KEY.getTranslatedKeyMessage()), 0xCCCCCC));
+            if (FurnaceSelectionHandler.getLinkedChest() != null) {
+                rows.add(new Row(Component.translatable("hud.furnacedistributor.chest_linked",
+                        mc.options.keyShift.getTranslatedKeyMessage(), KeyBindings.BULK_KEY.getTranslatedKeyMessage()), 0xFFAA00));
+            }
         } else if (SelectionFeedback.isConfirmed(true)) {
             rows.add(new Row(Component.translatable("hud.furnacedistributor.collect_area",
                     SelectionFeedback.getFurnaceCount()).withStyle(style -> style.withBold(true)), 0xCC88FF));

@@ -2,6 +2,7 @@ package com.thonyy.furnacedistributor.client;
 
 import com.thonyy.furnacedistributor.feedback.PlayerFeedback;
 
+import com.thonyy.furnacedistributor.network.ChestCollectPacket;
 import com.thonyy.furnacedistributor.network.CollectPacket;
 import com.thonyy.furnacedistributor.network.ModNetworking;
 import net.minecraft.ChatFormatting;
@@ -37,6 +38,12 @@ public final class Collector {
         // A seleção pendente e o atalho contextual têm prioridade, sem substituir a área salva.
         if (action == CollectionShortcut.Action.COLLECT_SAVED) {
             SelectionFeedback.collectedSavedArea();
+            BlockPos chest = FurnaceSelectionHandler.getLinkedChest();
+            if (chest != null) {
+                ModNetworking.sendChestCollect(new ChestCollectPacket(FurnaceSelectionHandler.getLastConfirmedFirstPos(),
+                        FurnaceSelectionHandler.getLastConfirmedSecondPos(), chest));
+                return;
+            }
             ModNetworking.sendCollect(
                     new CollectPacket(
                             FurnaceSelectionHandler.getLastConfirmedFirstPos(),
