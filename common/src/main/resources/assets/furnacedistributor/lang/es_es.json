@@ -146,5 +146,9 @@
   "menu.furnacedistributor.collect_chest": "Recoger en el cofre vinculado",
   "menu.furnacedistributor.areas": "Áreas guardadas…",
   "menu.furnacedistributor.settings": "Ajustes…",
-  "menu.furnacedistributor.link_hint": "Mira un cofre y pulsa %s para vincularlo."
+  "menu.furnacedistributor.link_hint": "Mira un cofre y pulsa %s para vincularlo.",
+  "hud.furnacedistributor.chest_title": "Furnace Distributor · Cofre",
+  "hud.furnacedistributor.linked_chest_title": "Furnace Distributor · Cofre vinculado",
+  "hud.furnacedistributor.chest_link_hint": "Vincúlalo a tu área de hornos: los objetos fundidos se recogen en él y el menú B llena los hornos desde él.",
+  "hud.furnacedistributor.chest_linked_hint": "Los objetos fundidos de tu área de hornos se recogen en este cofre."
 }

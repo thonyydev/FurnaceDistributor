@@ -146,5 +146,9 @@
   "menu.furnacedistributor.collect_chest": "收集到链接的箱子",
   "menu.furnacedistributor.areas": "已保存的区域…",
   "menu.furnacedistributor.settings": "设置…",
-  "menu.furnacedistributor.link_hint": "看向一个箱子并按 %s 来链接它。"
+  "menu.furnacedistributor.link_hint": "看向一个箱子并按 %s 来链接它。",
+  "hud.furnacedistributor.chest_title": "Furnace Distributor · 箱子",
+  "hud.furnacedistributor.linked_chest_title": "Furnace Distributor · 链接的箱子",
+  "hud.furnacedistributor.chest_link_hint": "将它链接到熔炉区域：烧炼产物会收集到这里，B 菜单可从中补充熔炉。",
+  "hud.furnacedistributor.chest_linked_hint": "熔炉区域的烧炼产物会收集到这个箱子里。"
 }

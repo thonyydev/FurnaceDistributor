@@ -146,5 +146,9 @@
   "menu.furnacedistributor.collect_chest": "Raccogli nel baule collegato",
   "menu.furnacedistributor.areas": "Aree salvate…",
   "menu.furnacedistributor.settings": "Impostazioni…",
-  "menu.furnacedistributor.link_hint": "Guarda un baule e premi %s per collegarlo."
+  "menu.furnacedistributor.link_hint": "Guarda un baule e premi %s per collegarlo.",
+  "hud.furnacedistributor.chest_title": "Furnace Distributor · Baule",
+  "hud.furnacedistributor.linked_chest_title": "Furnace Distributor · Baule collegato",
+  "hud.furnacedistributor.chest_link_hint": "Collegalo alla tua area di fornaci: gli oggetti cotti vengono raccolti al suo interno e il menu B riempie le fornaci da esso.",
+  "hud.furnacedistributor.chest_linked_hint": "Gli oggetti cotti della tua area di fornaci vengono raccolti in questo baule."
 }

@@ -146,5 +146,9 @@
   "menu.furnacedistributor.collect_chest": "Récupérer dans le coffre lié",
   "menu.furnacedistributor.areas": "Zones enregistrées…",
   "menu.furnacedistributor.settings": "Paramètres…",
-  "menu.furnacedistributor.link_hint": "Regardez un coffre et appuyez sur %s pour le lier."
+  "menu.furnacedistributor.link_hint": "Regardez un coffre et appuyez sur %s pour le lier.",
+  "hud.furnacedistributor.chest_title": "Furnace Distributor · Coffre",
+  "hud.furnacedistributor.linked_chest_title": "Furnace Distributor · Coffre lié",
+  "hud.furnacedistributor.chest_link_hint": "Liez-le à votre zone de fourneaux : les objets cuits y sont récupérés, et le menu B remplit les fourneaux depuis celui-ci.",
+  "hud.furnacedistributor.chest_linked_hint": "Les objets cuits de votre zone de fourneaux sont récupérés dans ce coffre."
 }

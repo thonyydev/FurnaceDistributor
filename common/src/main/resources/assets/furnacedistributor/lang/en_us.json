@@ -146,5 +146,9 @@
   "menu.furnacedistributor.collect_chest": "Collect into Linked Chest",
   "menu.furnacedistributor.areas": "Saved Areas…",
   "menu.furnacedistributor.settings": "Settings…",
-  "menu.furnacedistributor.link_hint": "Look at a chest and press %s to link it."
+  "menu.furnacedistributor.link_hint": "Look at a chest and press %s to link it.",
+  "hud.furnacedistributor.chest_title": "Furnace Distributor · Chest",
+  "hud.furnacedistributor.linked_chest_title": "Furnace Distributor · Linked Chest",
+  "hud.furnacedistributor.chest_link_hint": "Link it to your furnace area: smelted items are collected into it, and the B menu fills the furnaces from it.",
+  "hud.furnacedistributor.chest_linked_hint": "Smelted items from your furnace area are collected into this chest."
 }

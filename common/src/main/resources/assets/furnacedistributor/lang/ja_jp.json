@@ -146,5 +146,9 @@
   "menu.furnacedistributor.collect_chest": "リンクチェストに回収",
   "menu.furnacedistributor.areas": "保存済みエリア…",
   "menu.furnacedistributor.settings": "設定…",
-  "menu.furnacedistributor.link_hint": "チェストを見て %s を押すとリンクできます。"
+  "menu.furnacedistributor.link_hint": "チェストを見て %s を押すとリンクできます。",
+  "hud.furnacedistributor.chest_title": "Furnace Distributor · チェスト",
+  "hud.furnacedistributor.linked_chest_title": "Furnace Distributor · リンクチェスト",
+  "hud.furnacedistributor.chest_link_hint": "かまどエリアにリンクすると、精錬済みアイテムがここに回収され、B メニューからここの中身でかまどに補充できます。",
+  "hud.furnacedistributor.chest_linked_hint": "かまどエリアの精錬済みアイテムはこのチェストに回収されます。"
 }

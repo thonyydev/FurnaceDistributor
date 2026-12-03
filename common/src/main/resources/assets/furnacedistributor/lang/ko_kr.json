@@ -146,5 +146,9 @@
   "menu.furnacedistributor.collect_chest": "연결된 상자로 회수",
   "menu.furnacedistributor.areas": "저장된 구역…",
   "menu.furnacedistributor.settings": "설정…",
-  "menu.furnacedistributor.link_hint": "상자를 보고 %s 키를 눌러 연결하세요."
+  "menu.furnacedistributor.link_hint": "상자를 보고 %s 키를 눌러 연결하세요.",
+  "hud.furnacedistributor.chest_title": "Furnace Distributor · 상자",
+  "hud.furnacedistributor.linked_chest_title": "Furnace Distributor · 연결된 상자",
+  "hud.furnacedistributor.chest_link_hint": "화로 구역에 연결하면 제련된 아이템이 여기로 회수되고, B 메뉴에서 이 상자로 화로를 채울 수 있습니다.",
+  "hud.furnacedistributor.chest_linked_hint": "화로 구역의 제련된 아이템이 이 상자로 회수됩니다."
 }

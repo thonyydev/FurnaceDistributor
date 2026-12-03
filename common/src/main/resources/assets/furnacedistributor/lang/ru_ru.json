@@ -146,5 +146,9 @@
   "menu.furnacedistributor.collect_chest": "Собрать в привязанный сундук",
   "menu.furnacedistributor.areas": "Сохранённые области…",
   "menu.furnacedistributor.settings": "Настройки…",
-  "menu.furnacedistributor.link_hint": "Посмотрите на сундук и нажмите %s, чтобы привязать его."
+  "menu.furnacedistributor.link_hint": "Посмотрите на сундук и нажмите %s, чтобы привязать его.",
+  "hud.furnacedistributor.chest_title": "Furnace Distributor · Сундук",
+  "hud.furnacedistributor.linked_chest_title": "Furnace Distributor · Привязанный сундук",
+  "hud.furnacedistributor.chest_link_hint": "Привяжите его к области печей: переплавленное будет собираться в него, а меню B заполнит из него печи.",
+  "hud.furnacedistributor.chest_linked_hint": "Переплавленное из вашей области печей собирается в этот сундук."
 }

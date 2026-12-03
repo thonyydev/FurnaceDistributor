@@ -146,5 +146,9 @@
   "menu.furnacedistributor.collect_chest": "In verknüpfte Truhe sammeln",
   "menu.furnacedistributor.areas": "Gespeicherte Bereiche…",
   "menu.furnacedistributor.settings": "Einstellungen…",
-  "menu.furnacedistributor.link_hint": "Schau auf eine Truhe und drücke %s, um sie zu verknüpfen."
+  "menu.furnacedistributor.link_hint": "Schau auf eine Truhe und drücke %s, um sie zu verknüpfen.",
+  "hud.furnacedistributor.chest_title": "Furnace Distributor · Truhe",
+  "hud.furnacedistributor.linked_chest_title": "Furnace Distributor · Verknüpfte Truhe",
+  "hud.furnacedistributor.chest_link_hint": "Verknüpfe sie mit deinem Ofenbereich: Geschmolzenes wird hinein gesammelt, und das B-Menü befüllt die Öfen daraus.",
+  "hud.furnacedistributor.chest_linked_hint": "Geschmolzenes aus deinem Ofenbereich wird in diese Truhe gesammelt."
 }

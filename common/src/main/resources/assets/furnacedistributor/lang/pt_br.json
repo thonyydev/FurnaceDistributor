@@ -146,5 +146,9 @@
   "menu.furnacedistributor.collect_chest": "Coletar para o Baú Vinculado",
   "menu.furnacedistributor.areas": "Áreas Salvas…",
   "menu.furnacedistributor.settings": "Configurações…",
-  "menu.furnacedistributor.link_hint": "Olhe para um baú e aperte %s para vinculá-lo."
+  "menu.furnacedistributor.link_hint": "Olhe para um baú e aperte %s para vinculá-lo.",
+  "hud.furnacedistributor.chest_title": "Furnace Distributor · Baú",
+  "hud.furnacedistributor.linked_chest_title": "Furnace Distributor · Baú Vinculado",
+  "hud.furnacedistributor.chest_link_hint": "Vincule-o à sua área de fornalhas: os itens prontos são coletados para ele, e o menu B abastece as fornalhas com ele.",
+  "hud.furnacedistributor.chest_linked_hint": "Os itens prontos da sua área de fornalhas são coletados para este baú."
 }

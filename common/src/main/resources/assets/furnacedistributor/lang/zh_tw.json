@@ -146,5 +146,9 @@
   "menu.furnacedistributor.collect_chest": "收集到連結的箱子",
   "menu.furnacedistributor.areas": "已儲存的區域…",
   "menu.furnacedistributor.settings": "設定…",
-  "menu.furnacedistributor.link_hint": "看向一個箱子並按 %s 來連結它。"
+  "menu.furnacedistributor.link_hint": "看向一個箱子並按 %s 來連結它。",
+  "hud.furnacedistributor.chest_title": "Furnace Distributor · 箱子",
+  "hud.furnacedistributor.linked_chest_title": "Furnace Distributor · 連結的箱子",
+  "hud.furnacedistributor.chest_link_hint": "將它連結到熔爐區域：燒製產物會收集到這裡，B 選單可從中補充熔爐。",
+  "hud.furnacedistributor.chest_linked_hint": "熔爐區域的燒製產物會收集到這個箱子裡。"
 }

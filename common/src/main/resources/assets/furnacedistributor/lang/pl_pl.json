@@ -146,5 +146,9 @@
   "menu.furnacedistributor.collect_chest": "Zbierz do połączonej skrzyni",
   "menu.furnacedistributor.areas": "Zapisane obszary…",
   "menu.furnacedistributor.settings": "Ustawienia…",
-  "menu.furnacedistributor.link_hint": "Spójrz na skrzynię i naciśnij %s, aby ją połączyć."
+  "menu.furnacedistributor.link_hint": "Spójrz na skrzynię i naciśnij %s, aby ją połączyć.",
+  "hud.furnacedistributor.chest_title": "Furnace Distributor · Skrzynia",
+  "hud.furnacedistributor.linked_chest_title": "Furnace Distributor · Połączona skrzynia",
+  "hud.furnacedistributor.chest_link_hint": "Połącz ją z obszarem pieców: przetopione przedmioty trafią do niej, a menu B napełni z niej piece.",
+  "hud.furnacedistributor.chest_linked_hint": "Przetopione przedmioty z obszaru pieców trafiają do tej skrzyni."
 }
