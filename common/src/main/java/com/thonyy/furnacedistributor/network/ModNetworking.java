@@ -19,6 +19,14 @@ public final class ModNetworking {
                 )
         );
 
+        NetworkManager.registerReceiver(NetworkManager.Side.C2S, ChestCollectPacket.TYPE,
+                ChestCollectPacket.STREAM_CODEC, (packet, context) -> context.queue(() ->
+                        ChestCollectPacket.handle(packet, context)));
+
+        NetworkManager.registerReceiver(NetworkManager.Side.C2S, ChestSupplyPacket.TYPE,
+                ChestSupplyPacket.STREAM_CODEC, (packet, context) -> context.queue(() ->
+                        ChestSupplyPacket.handle(packet, context)));
+
         NetworkManager.registerReceiver(
                 NetworkManager.Side.C2S,
                 CollectPacket.TYPE,
@@ -41,6 +49,16 @@ public final class ModNetworking {
 
     @Environment(EnvType.CLIENT)
     public static void sendCollect(CollectPacket packet) {
+        NetworkManager.sendToServer(packet);
+    }
+
+    @Environment(EnvType.CLIENT)
+    public static void sendChestCollect(ChestCollectPacket packet) {
+        NetworkManager.sendToServer(packet);
+    }
+
+    @Environment(EnvType.CLIENT)
+    public static void sendChestSupply(ChestSupplyPacket packet) {
         NetworkManager.sendToServer(packet);
     }
 

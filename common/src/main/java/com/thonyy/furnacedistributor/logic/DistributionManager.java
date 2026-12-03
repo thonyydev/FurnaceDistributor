@@ -127,6 +127,77 @@ public final class DistributionManager {
                 : remaining == 0 ? ChatFormatting.GREEN : ChatFormatting.YELLOW));
     }
 
+    /** Fills the area from the linked chest: every item group the furnaces accept, balanced like bulk distribution. */
+    public static void supplyFromContainer(ServerPlayer player, BlockPos pos1, BlockPos pos2, BlockPos chestPos,
+                                           net.minecraft.resources.Identifier dimension) {
+        if (!player.level().dimension().identifier().equals(dimension)) {
+            OperationGuard.error(player, "no_saved_area");
+            return;
+        }
+        List<FurnaceTarget> furnaces = OperationGuard.find(player, pos1, pos2);
+        if (furnaces == null) return;
+        net.minecraft.world.Container chest = LinkedContainer.find(player, chestPos);
+        if (chest == null) return;
+        if (furnaces.isEmpty()) {
+            OperationGuard.error(player, "no_furnaces");
+            return;
+        }
+        // All validation is done; read the chest once and debit these live references, then write them back.
+        int size = chest.getContainerSize();
+        ItemStack[] stacks = new ItemStack[size];
+        for (int slot = 0; slot < size; slot++) stacks[slot] = chest.getItem(slot);
+        java.util.List<java.util.List<Integer>> groups = new java.util.ArrayList<>();
+        for (int slot = 0; slot < size; slot++) {
+            if (stacks[slot].isEmpty()) continue;
+            java.util.List<Integer> match = null;
+            for (var group : groups) {
+                if (ItemStack.isSameItemSameComponents(stacks[group.getFirst()], stacks[slot])) {
+                    match = group;
+                    break;
+                }
+            }
+            if (match == null) groups.add(match = new java.util.ArrayList<>());
+            match.add(slot);
+        }
+        if (groups.isEmpty()) {
+            OperationGuard.error(player, "chest_empty");
+            return;
+        }
+        ServerConfig config = ServerConfig.get();
+        boolean[] used = new boolean[furnaces.size()];
+        boolean[] touched = new boolean[size];
+        int distributed = 0;
+        boolean insufficient = false;
+        for (var group : groups) {
+            ItemStack prototype = stacks[group.getFirst()].copy();
+            int available = 0;
+            for (int slot : group) available = (int) Math.min(Integer.MAX_VALUE, (long) available + stacks[slot].getCount());
+            Plan plan = plan(player, furnaces, prototype);
+            // Items no furnace accepts simply stay in the chest.
+            if (plan.eligible() == 0) continue;
+            int targets = config.smartDistribution ? plan.eligible() : furnaces.size();
+            if (!config.allowPartialDistribution && available < targets) {
+                insufficient = true;
+                continue;
+            }
+            int moved = move(furnaces, plan, available, index -> stacks[group.get(index)], group.size(), used);
+            if (moved > 0) for (int slot : group) touched[slot] = true;
+            distributed += moved;
+        }
+        if (distributed > 0) {
+            for (int slot = 0; slot < size; slot++) {
+                if (touched[slot]) chest.setItem(slot, stacks[slot].isEmpty() ? ItemStack.EMPTY : stacks[slot]);
+            }
+            chest.setChanged();
+        }
+        MutableComponent feedback = distributed == 0
+                ? Component.translatable("message.furnacedistributor.chest_nothing_to_supply")
+                : Component.translatable("message.furnacedistributor.supplied_from_chest", distributed, count(used), furnaces.size());
+        if (insufficient) feedback.append(" · ").append(Component.translatable("message.furnacedistributor.not_enough_items"));
+        PlayerFeedback.actionBar(player, feedback.withStyle(distributed == 0 ? ChatFormatting.YELLOW
+                : insufficient ? ChatFormatting.YELLOW : ChatFormatting.GREEN));
+    }
+
     private record Plan(int[] capacities, FurnaceTransfer.Inputs[] inputs, FurnaceRecipes recipes,
                         int eligible, int incompatible, int noSpace) { }
 

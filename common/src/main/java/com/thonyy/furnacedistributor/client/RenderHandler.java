@@ -47,6 +47,8 @@ public final class RenderHandler {
             if (second != null) {
                 area(outlines, first, second, 0xCC0080FF, 0.02);
                 block(outlines, second, 0xCC00FFFF);
+                BlockPos chest = FurnaceSelectionHandler.getLinkedChest();
+                if (chest != null) block(outlines, chest, 0xCCFFAA00);
             } else if (preview != null) {
                 area(outlines, first, preview, 0x80FFFF00, 0.01);
                 block(outlines, preview, 0xFFFFFF00);
