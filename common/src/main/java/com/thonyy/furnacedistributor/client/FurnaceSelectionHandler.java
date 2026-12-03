@@ -18,6 +18,9 @@ public final class FurnaceSelectionHandler {
     private static BlockPos lastConfirmedFirstPos;
     private static BlockPos lastConfirmedSecondPos;
     private static int lastConfirmedFurnaceCount;
+    // The chest belongs to the current area and survives reselecting its furnaces; the name marks a saved area.
+    private static BlockPos linkedChest;
+    private static String activeName;
 
     private static boolean selectionMode = false;
 
@@ -130,6 +133,8 @@ public final class FurnaceSelectionHandler {
         lastConfirmedFirstPos = firstPos.immutable();
         lastConfirmedSecondPos = secondPos.immutable();
         lastConfirmedFurnaceCount = furnaceCount;
+        activeName = null;
+        SavedAreas.currentChanged();
         SelectionFeedback.confirmed(false, furnaceCount);
         SelectionFeedback.manualAreaConfirmed();
         Collector.resetCollection();
@@ -199,6 +204,55 @@ public final class FurnaceSelectionHandler {
         lastConfirmedFirstPos = null;
         lastConfirmedSecondPos = null;
         lastConfirmedFurnaceCount = 0;
+        linkedChest = null;
+        activeName = null;
+    }
+
+    /** Makes a stored area current without sending anything to the server. */
+    static void restore(SavedAreas.Area area) {
+        clearConfirmedArea();
+        lastConfirmedFirstPos = area.firstPos();
+        lastConfirmedSecondPos = area.secondPos();
+        lastConfirmedFurnaceCount = area.furnaces;
+        linkedChest = area.chestPos();
+        activeName = area.name;
+    }
+
+    /** The current area as a detached copy, or null when there is none. */
+    static SavedAreas.Area currentArea() {
+        if (!hasConfirmedArea()) return null;
+        return SavedAreas.Area.of(activeName, lastConfirmedFirstPos, lastConfirmedSecondPos, linkedChest,
+                lastConfirmedFurnaceCount);
+    }
+
+    /** Briefly outlines the current area (and its chest) again, e.g. after linking or switching areas. */
+    static void showConfirmedArea() {
+        if (!hasConfirmedArea() || selectionMode) return;
+        Collector.resetCollection();
+        firstPos = lastConfirmedFirstPos;
+        secondPos = lastConfirmedSecondPos;
+        remainingDisplayTicks = ClientConfig.get().selectionDisplayTicks;
+        SelectionFeedback.confirmed(false, lastConfirmedFurnaceCount);
+    }
+
+    static void setLinkedChest(BlockPos chest) {
+        linkedChest = chest == null ? null : chest.immutable();
+    }
+
+    static void setActiveName(String name) {
+        activeName = name;
+    }
+
+    public static BlockPos getLinkedChest() {
+        return linkedChest;
+    }
+
+    public static String getActiveName() {
+        return activeName;
+    }
+
+    public static int getConfirmedFurnaceCount() {
+        return lastConfirmedFurnaceCount;
     }
 
     public static boolean isInSelectionMode() {

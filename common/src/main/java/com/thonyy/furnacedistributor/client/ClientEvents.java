@@ -25,11 +25,12 @@ public final class ClientEvents {
         if (minecraft.level != previousLevel || minecraft.player != previousPlayer
                 || (minecraft.player != null && (!minecraft.player.isAlive() || minecraft.player.isSpectator()))) {
             FurnaceSelectionHandler.resetSelection();
-            FurnaceSelectionHandler.clearConfirmedArea();
             Collector.resetCollection();
             SelectionPreview.clear();
             SelectionFeedback.clear();
             SelectionHud.reset();
+            // The current area belongs to this world/server and dimension; restore the one stored for it.
+            SavedAreas.enter(SavedAreas.scopeKey(minecraft));
             previousLevel = minecraft.level;
             previousPlayer = minecraft.player;
         }
@@ -66,7 +67,23 @@ public final class ClientEvents {
         if (consumeClicks(KeyBindings.BULK_KEY)) {
             drainKeys();
             // B is also vanilla's debug hitbox shortcut when its debug modifier (normally F3) is held.
-            if (!minecraft.options.keyDebugModifier.isDown()) BulkDistributionScreen.open(minecraft);
+            if (!minecraft.options.keyDebugModifier.isDown()) {
+                if (minecraft.player.isShiftKeyDown()) ChestLink.supply(minecraft);
+                else BulkDistributionScreen.open(minecraft);
+            }
+            return;
+        }
+
+        if (consumeClicks(KeyBindings.AREAS_KEY)) {
+            drainKeys();
+            // H is vanilla's advanced-tooltips debug shortcut together with the debug modifier.
+            if (!minecraft.options.keyDebugModifier.isDown()) SavedAreasScreen.open(minecraft);
+            return;
+        }
+
+        if (consumeClicks(KeyBindings.LINK_CHEST_KEY)) {
+            drainKeys();
+            ChestLink.toggle(minecraft);
             return;
         }
 
@@ -85,6 +102,8 @@ public final class ClientEvents {
         consumeClicks(KeyBindings.CANCEL_KEY);
         consumeClicks(KeyBindings.SETTINGS_KEY);
         consumeClicks(KeyBindings.BULK_KEY);
+        consumeClicks(KeyBindings.LINK_CHEST_KEY);
+        consumeClicks(KeyBindings.AREAS_KEY);
     }
 
     private static boolean consumeClicks(KeyMapping key) {
@@ -106,6 +125,7 @@ public final class ClientEvents {
 
         FurnaceSelectionHandler.resetSelection();
         FurnaceSelectionHandler.clearConfirmedArea();
+        SavedAreas.currentChanged();
         Collector.resetCollection();
         SelectionPreview.clear();
         SelectionFeedback.clear();

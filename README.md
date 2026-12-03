@@ -2,7 +2,7 @@
 
 **Spend less time managing furnaces and more time playing Minecraft.**
 
-[![Version](https://img.shields.io/badge/Version-4.0.0-2374AB?style=flat-square)](https://github.com/thonyydev/FurnaceDistributor/releases)
+[![Version](https://img.shields.io/badge/Version-4.1.0-2374AB?style=flat-square)](https://github.com/thonyydev/FurnaceDistributor/releases)
 ![Minecraft](https://img.shields.io/badge/Minecraft-26.3-62B47A?style=flat-square)
 ![Loaders](https://img.shields.io/badge/Loaders-Fabric%20%7C%20NeoForge-7E64A5?style=flat-square)
 ![Java](https://img.shields.io/badge/Java-25-DB7931?style=flat-square)
@@ -16,7 +16,7 @@
 
 It supports **Fabric** and **NeoForge**, with optional **Iron Furnaces integration on NeoForge**.
 
-> **This README documents Furnace Distributor 4.0.0 for Minecraft 26.3.** For older Minecraft versions, use the matching release or version branch.
+> **This README documents Furnace Distributor 4.1.0 for Minecraft 26.3.** For older Minecraft versions, use the matching release or version branch.
 
 ## See It in Action
 
@@ -29,6 +29,13 @@ Four quick demonstrations of the main features. All animations are hosted on Cur
 | ![Reusing a previously selected furnace area](https://media.forgecdn.net/attachments/2041/373/distributesavedarea-webp.webp) | ![Collecting finished items directly into the player inventory](https://media.forgecdn.net/attachments/2041/375/collectitems-webp.webp) |
 
 > **About collection:** Press `C` to collect finished outputs from the saved area. Items transfer directly into your inventory rather than flying through the world, so the change happens almost instantly in the demonstration.
+
+## What's New in 4.1.0
+
+- **Minecraft 26.3** — Updated for Minecraft 26.3 on Fabric and NeoForge, including the optional Iron Furnaces support.
+- **Linked Chest** — Link a chest to your furnace area with `K`. Collecting with `C` sends finished items into the chest, and `Sneak + B` fills the furnaces with ingredients and fuel straight from it.
+- **Named Saved Areas** — Save as many as 32 furnace areas per world and dimension under names like "Ores" or "Food", and switch between them in the Saved Areas screen (`H`).
+- **Areas Survive Restarts** — Your current area and its linked chest are remembered per world, server and dimension, even after you leave the game.
 
 ## What's New in 4.0.0
 
@@ -48,6 +55,8 @@ See the full [changelog](CHANGELOG.md) for details.
 - Select **multiple inventory stacks** and distribute them in a single bulk operation.
 - Collect finished outputs from several furnaces, including stored experience when applicable.
 - Select areas directly in the world, **reuse saved areas**, or set up a separate collection area.
+- **Save named areas** per world and dimension and switch between them at any time.
+- **Link a chest** to an area to collect finished items into it and fill furnaces straight from it.
 - Use a contextual HUD, colored furnace outlines, and clear action bar messages without excessive chat spam.
 - Balance items according to **actual available capacity**, recipes, compatible fuels, and existing inventory contents.
 - Support vanilla **Furnaces, Blast Furnaces, and Smokers**.
@@ -90,6 +99,27 @@ A Factory furnace with multiple processing slots still counts as **one furnace**
 
 After selecting an area, press **`Sneak + R`** to reuse it without selecting both corners again. This respects your configured Sneak key, even when it has been remapped.
 
+Your current area is remembered separately for each world, server and dimension, so it is still there after you die, change dimensions, disconnect or restart the game.
+
+### Named Saved Areas · New in 4.1.0
+
+Press **`H`** to open the **Saved Areas** screen:
+
+- **Save** stores your current area (and its linked chest) under a name. Saving with an existing name updates that area.
+- **Use** makes a saved area current, ready for `Sneak + R`, `B`, `C` and `Sneak + B`.
+- **Rename** and **Delete** manage the list. Deleting asks for a second click to confirm.
+
+Each world, server and dimension has its own list of up to **32** areas. Saved areas are stored on your computer in `config/furnacedistributor-areas.json`.
+
+### Linked Chest · New in 4.1.0
+
+1. Select a furnace area (or use a saved one).
+2. Look at a chest, barrel or other container and press **`K`** to link it to the area. Press `K` on the same chest again to unlink it.
+3. Press **`C`** to collect: finished items go into the linked chest first, and anything that does not fit goes to your inventory. Items that fit nowhere stay in the furnaces.
+4. Press **`Sneak + B`** to fill the furnaces from the linked chest. Every item the furnaces accept, ingredients and fuel alike, is balanced across them just like Bulk Distribution. Everything else stays in the chest.
+
+Both halves of a double chest count as one chest. The linked chest is outlined in **orange** while the area is shown, and the HUD reminds you of its shortcut.
+
 ### Collecting Finished Items
 
 Press **`C`** to collect finished outputs from the saved area. Collected items go **directly into your inventory**; they do not appear as flying item entities.
@@ -104,7 +134,7 @@ Collection selections use **purple outlines** to distinguish them from distribut
 
 ### Canceling a Selection
 
-Press `X` to cancel your current selection. Selections are also cleared when appropriate, such as when you die, disconnect, change dimensions, or the original selected furnace becomes invalid.
+Press `X` to cancel your current selection and clear the current area and its linked chest. Your named saved areas are kept. A selection in progress is also cancelled when you die, disconnect, change dimensions, or the first selected furnace becomes invalid.
 
 ## Default Keybindings
 
@@ -116,6 +146,9 @@ Press `X` to cancel your current selection. Selections are also cleared when app
 | Collect Items | `C` |
 | Start Collection Selection | `Sneak + C` |
 | Cancel Selection | `X` |
+| **Link / Unlink Chest** | **`K`** |
+| **Fill Furnaces from Linked Chest** | **`Sneak + B`** |
+| **Saved Areas** | **`H`** |
 
 All keybindings can be changed in **Options → Controls → Key Binds → Furnace Distributor**.
 
@@ -153,7 +186,7 @@ The compact HUD provides selection mode, furnace counts, selection progress, tem
 
 ### Furnace Outlines
 
-Selected furnaces are outlined in the world. **Purple** outlines distinguish collection selections from distribution selections. Rendering is optimized to avoid unnecessary drawing of off-screen previews.
+Selected furnaces are outlined in the world. **Purple** outlines distinguish collection selections from distribution selections, and an **orange** outline marks the linked chest. Rendering is optimized to avoid unnecessary drawing of off-screen previews.
 
 ### Action Bar and Operation Results
 
@@ -188,11 +221,11 @@ Gameplay and visual settings include configurable keybindings, validated values 
 - **Fabric:** Install **Mod Menu** (optional) to access the configuration screen through the mod list.
 - **NeoForge:** Open the configuration screen directly from the mod list.
 
-The 4.0.0 interface also offers **Show Contextual Tips** and **Enable UI Animations** options. Server owners can configure bulk distribution availability and selection limits.
+The 4.0.0 interface also offers **Show Contextual Tips** and **Enable UI Animations** options. Server owners can configure bulk distribution availability and selection limits, and can turn linked chests off with `enableLinkedChests` in `furnacedistributor-server.json`.
 
 ## Multiplayer
 
-Furnace Distributor supports multiplayer. Gameplay-changing actions are validated by the server, including checks for player distance and state, selected area size, furnace count, loaded chunks, furnace accessibility, and valid item transfers.
+Furnace Distributor supports multiplayer. Gameplay-changing actions are validated by the server, including checks for player distance and state, selected area size, furnace count, loaded chunks, furnace accessibility, and valid item transfers. A linked chest must be within the same distance limit, loaded, and accessible to the player; locked or protected chests are refused.
 
 The mod does **not** force-load unloaded chunks to perform operations. HUD elements, outlines, keybindings, and configuration screens remain client-side.
 
@@ -213,7 +246,7 @@ Built-in translations are available for **12 languages**:
 
 ## Requirements
 
-The **4.0.0 release for Minecraft 26.3** requires **Java 25**.
+The **4.1.0 release for Minecraft 26.3** requires **Java 25**.
 
 | Dependency | Fabric | NeoForge |
 | --- | --- | --- |
@@ -240,8 +273,8 @@ Install the dependency versions matching your Minecraft version and loader. Iron
 Example release filenames:
 
 ```text
-furnacedistributor-fabric-4.0.0+26.3.jar
-furnacedistributor-neoforge-4.0.0+26.3.jar
+furnacedistributor-fabric-4.1.0+26.3.jar
+furnacedistributor-neoforge-4.1.0+26.3.jar
 ```
 
 Install **only the JAR for your loader**. Development (`-dev`) and source (`-sources`) JARs are not intended for normal installation.

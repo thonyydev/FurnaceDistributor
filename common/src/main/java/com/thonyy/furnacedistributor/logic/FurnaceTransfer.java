@@ -10,7 +10,10 @@ public final class FurnaceTransfer {
     public record Inputs(int[] slots, int[] capacities, boolean accepted, ItemStack plannedStack) {
         public int capacity() { return java.util.Arrays.stream(capacities).sum(); }
     }
-    public record Collected(int count, boolean remaining) { }
+    /** {@code toContainer} is the part of {@code count} that went into the linked container. */
+    public record Collected(int count, boolean remaining, int toContainer) {
+        public Collected(int count, boolean remaining) { this(count, remaining, 0); }
+    }
 
     public static int capacity(ItemStack existing, ItemStack offered, int limit) {
         if (offered.isEmpty() || (!existing.isEmpty() && !ItemStack.isSameItemSameComponents(existing, offered))) return 0;
@@ -67,12 +70,19 @@ public final class FurnaceTransfer {
     }
 
     public static Collected collect(FurnaceTarget target, Inventory inventory) {
+        return collect(target, null, inventory);
+    }
+
+    /** Outputs go to {@code container} first (when given), then to the player's inventory. */
+    public static Collected collect(FurnaceTarget target, net.minecraft.world.Container container, Inventory inventory) {
         int moved = 0;
+        int toContainer = 0;
         boolean remainingItems = false;
         for (int slot : target.access().outputSlots(target.entity())) {
             ItemStack output = target.inventory().getItem(slot);
             if (output.isEmpty()) continue;
             ItemStack remaining = output.copy();
+            if (container != null) toContainer += ContainerTransfer.insert(container, remaining);
             InventoryTransfer.insert(inventory, remaining);
             int collected = output.getCount() - remaining.getCount();
             remainingItems |= !remaining.isEmpty();
@@ -84,7 +94,7 @@ public final class FurnaceTransfer {
             target.entity().setChanged();
             moved += collected;
         }
-        return new Collected(moved, remainingItems);
+        return new Collected(moved, remainingItems, toContainer);
     }
 
     private FurnaceTransfer() { }

@@ -47,6 +47,10 @@ public final class IntegrationTestMod {
         add("bulk.fullandinsufficient", BulkGameTests::fullIncompatibleAndInsufficient);
         add("bulk.limitsandcooldown", BulkGameTests::slotLimitsAndCooldown);
         add("bulk.accessandchunks", BulkGameTests::areaAccessAndChunks);
+        add("chest.collectoverflowandfull", ChestGameTests::collectIntoChestOverflowAndFull);
+        add("chest.supplybalancesandkeepsextras", ChestGameTests::supplyFromChestBalancesAndKeepsExtras);
+        add("chest.doublechestandlockedhalf", ChestGameTests::doubleChestAndLockedHalf);
+        add("chest.rejectionschangenothing", ChestGameTests::rejectionsChangeNothing);
         add("vanillagametests.startupandvanilla128", VanillaGameTests::startupAndVanilla128);
         add("vanillagametests.blastsmokerandinvalidrecipes", VanillaGameTests::blastSmokerAndInvalidRecipes);
         add("vanillagametests.partialfullcomponentsandfuel", VanillaGameTests::partialFullComponentsAndFuel);
