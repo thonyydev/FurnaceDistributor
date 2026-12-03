@@ -15,7 +15,21 @@ public final class SavedAreasChecks {
         names();
         validation();
         lifecycle();
+        keys();
         return checks;
+    }
+
+    private static void keys() {
+        var keys = List.of(KeyBindings.DISTRIBUTE_KEY, KeyBindings.COLLECT_KEY, KeyBindings.CANCEL_KEY, KeyBindings.SETTINGS_KEY,
+                KeyBindings.BULK_KEY, KeyBindings.LINK_CHEST_KEY, KeyBindings.SUPPLY_CHEST_KEY, KeyBindings.AREAS_KEY);
+        var defaults = new java.util.HashSet<Integer>();
+        for (var key : keys) {
+            int code = key.getDefaultKey().getValue();
+            check(code == com.mojang.blaze3d.platform.InputConstants.UNKNOWN.getValue() || defaults.add(code),
+                    "default key of " + key.getName() + " is not shared with another mod action");
+        }
+        check(KeyBindings.SUPPLY_CHEST_KEY.getDefaultKey().getValue() == com.mojang.blaze3d.platform.InputConstants.KEY_J,
+                "filling from the chest has its own key (no Sneak + B, which is Ctrl + B narrator when Sneak is Ctrl)");
     }
 
     private static void names() {

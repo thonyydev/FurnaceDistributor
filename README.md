@@ -33,7 +33,7 @@ Four quick demonstrations of the main features. All animations are hosted on Cur
 ## What's New in 4.1.0
 
 - **Minecraft 26.3** — Updated for Minecraft 26.3 on Fabric and NeoForge, including the optional Iron Furnaces support.
-- **Linked Chest** — Link a chest to your furnace area with `K`. Collecting with `C` sends finished items into the chest, and `Sneak + B` fills the furnaces with ingredients and fuel straight from it.
+- **Linked Chest** — Link a chest to your furnace area with `K`. Collecting with `C` sends finished items into the chest, and `J` fills the furnaces with ingredients and fuel straight from it.
 - **Named Saved Areas** — Save as many as 32 furnace areas per world and dimension under names like "Ores" or "Food", and switch between them in the Saved Areas screen (`H`).
 - **Areas Survive Restarts** — Your current area and its linked chest are remembered per world, server and dimension, even after you leave the game.
 
@@ -106,7 +106,7 @@ Your current area is remembered separately for each world, server and dimension,
 Press **`H`** to open the **Saved Areas** screen:
 
 - **Save** stores your current area (and its linked chest) under a name. Saving with an existing name updates that area.
-- **Use** makes a saved area current, ready for `Sneak + R`, `B`, `C` and `Sneak + B`.
+- **Use** makes a saved area current, ready for `Sneak + R`, `B`, `C` and `J`.
 - **Rename** and **Delete** manage the list. Deleting asks for a second click to confirm.
 
 Each world, server and dimension has its own list of up to **32** areas. Saved areas are stored on your computer in `config/furnacedistributor-areas.json`.
@@ -116,7 +116,7 @@ Each world, server and dimension has its own list of up to **32** areas. Saved a
 1. Select a furnace area (or use a saved one).
 2. Look at a chest, barrel or other container and press **`K`** to link it to the area. Press `K` on the same chest again to unlink it.
 3. Press **`C`** to collect: finished items go into the linked chest first, and anything that does not fit goes to your inventory. Items that fit nowhere stay in the furnaces.
-4. Press **`Sneak + B`** to fill the furnaces from the linked chest. Every item the furnaces accept, ingredients and fuel alike, is balanced across them just like Bulk Distribution. Everything else stays in the chest.
+4. Press **`J`** to fill the furnaces from the linked chest. Every item the furnaces accept, ingredients and fuel alike, is balanced across them just like Bulk Distribution. Everything else stays in the chest.
 
 Both halves of a double chest count as one chest. The linked chest is outlined in **orange** while the area is shown, and the HUD reminds you of its shortcut.
 
@@ -147,7 +147,7 @@ Press `X` to cancel your current selection and clear the current area and its li
 | Start Collection Selection | `Sneak + C` |
 | Cancel Selection | `X` |
 | **Link / Unlink Chest** | **`K`** |
-| **Fill Furnaces from Linked Chest** | **`Sneak + B`** |
+| **Fill Furnaces from Linked Chest** | **`J`** |
 | **Saved Areas** | **`H`** |
 
 All keybindings can be changed in **Options → Controls → Key Binds → Furnace Distributor**.

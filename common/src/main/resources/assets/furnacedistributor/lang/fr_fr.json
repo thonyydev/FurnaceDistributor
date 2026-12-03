@@ -103,13 +103,13 @@
   "message.furnacedistributor.chest_and_inventory_full": "Le coffre lié et votre inventaire sont pleins ! Les objets restent dans les fourneaux.",
   "message.furnacedistributor.chest_needs_area": "Sélectionnez d'abord une zone de fourneaux, puis liez-lui un coffre.",
   "message.furnacedistributor.chest_look_at": "Regardez un coffre ou un autre conteneur pour le lier.",
-  "message.furnacedistributor.chest_linked": "Coffre lié ! %s récupère dedans · %s + %s remplit les fourneaux depuis celui-ci.",
+  "message.furnacedistributor.chest_linked": "Coffre lié ! %s récupère dedans · %s remplit les fourneaux depuis celui-ci.",
   "message.furnacedistributor.chest_unlinked": "Coffre délié. Les objets iront dans votre inventaire.",
   "message.furnacedistributor.no_linked_chest": "Aucun coffre n'est lié à cette zone. Regardez un coffre et appuyez sur %s.",
   "message.furnacedistributor.area_activated": "Zone « %s » active · %s fourneau(x)",
   "message.furnacedistributor.areas_save_failed": "Impossible d'écrire les zones enregistrées sur le disque. Consultez le journal.",
   "hud.furnacedistributor.named_area": "%s · %s fourneau(x)",
-  "hud.furnacedistributor.chest_linked": "Coffre lié · %s + %s : remplir les fourneaux depuis celui-ci",
+  "hud.furnacedistributor.chest_linked": "Coffre lié · %s : remplir les fourneaux depuis celui-ci",
   "areas.furnacedistributor.title": "Zones enregistrées",
   "areas.furnacedistributor.current": "Actuelle : %s · %s fourneau(x) · %s",
   "areas.furnacedistributor.unsaved": "Zone non enregistrée",
@@ -134,5 +134,6 @@
   "areas.furnacedistributor.invalid_name": "Saisissez un nom de %s caractères maximum.",
   "areas.furnacedistributor.name_taken": "Une zone s'appelle déjà « %s ».",
   "areas.furnacedistributor.full": "Vous pouvez enregistrer jusqu'à %s zones ici.",
-  "message.furnacedistributor.chest_full": "le coffre lié est plein"
+  "message.furnacedistributor.chest_full": "le coffre lié est plein",
+  "key.furnacedistributor.supply_chest": "Remplir les fourneaux depuis le coffre lié"
 }

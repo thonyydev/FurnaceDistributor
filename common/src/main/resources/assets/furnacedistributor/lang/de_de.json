@@ -103,13 +103,13 @@
   "message.furnacedistributor.chest_and_inventory_full": "Die verknüpfte Truhe und dein Inventar sind voll! Die Gegenstände bleiben in den Öfen.",
   "message.furnacedistributor.chest_needs_area": "Wähle zuerst einen Ofenbereich aus und verknüpfe dann eine Truhe damit.",
   "message.furnacedistributor.chest_look_at": "Schau auf eine Truhe oder einen anderen Behälter, um ihn zu verknüpfen.",
-  "message.furnacedistributor.chest_linked": "Truhe verknüpft! %s sammelt hinein · %s + %s befüllt die Öfen daraus.",
+  "message.furnacedistributor.chest_linked": "Truhe verknüpft! %s sammelt hinein · %s befüllt die Öfen daraus.",
   "message.furnacedistributor.chest_unlinked": "Truhe gelöst. Gegenstände werden in dein Inventar eingesammelt.",
   "message.furnacedistributor.no_linked_chest": "Mit diesem Bereich ist keine Truhe verknüpft. Schau auf eine Truhe und drücke %s.",
   "message.furnacedistributor.area_activated": "Bereich „%s“ aktiv · %s Ofen/Öfen",
   "message.furnacedistributor.areas_save_failed": "Gespeicherte Bereiche konnten nicht auf die Festplatte geschrieben werden. Siehe Protokoll.",
   "hud.furnacedistributor.named_area": "%s · %s Ofen/Öfen",
-  "hud.furnacedistributor.chest_linked": "Verknüpfte Truhe · %s + %s: Öfen daraus befüllen",
+  "hud.furnacedistributor.chest_linked": "Verknüpfte Truhe · %s: Öfen daraus befüllen",
   "areas.furnacedistributor.title": "Gespeicherte Bereiche",
   "areas.furnacedistributor.current": "Aktuell: %s · %s Ofen/Öfen · %s",
   "areas.furnacedistributor.unsaved": "Ungespeicherter Bereich",
@@ -134,5 +134,6 @@
   "areas.furnacedistributor.invalid_name": "Gib einen Namen mit höchstens %s Zeichen ein.",
   "areas.furnacedistributor.name_taken": "Es gibt bereits einen Bereich namens „%s“.",
   "areas.furnacedistributor.full": "Du kannst hier bis zu %s Bereiche speichern.",
-  "message.furnacedistributor.chest_full": "die verknüpfte Truhe ist voll"
+  "message.furnacedistributor.chest_full": "die verknüpfte Truhe ist voll",
+  "key.furnacedistributor.supply_chest": "Öfen aus verknüpfter Truhe befüllen"
 }

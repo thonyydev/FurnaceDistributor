@@ -103,13 +103,13 @@
   "message.furnacedistributor.chest_and_inventory_full": "リンクしたチェストとインベントリがいっぱいです！アイテムはかまどに残っています。",
   "message.furnacedistributor.chest_needs_area": "先にかまどのエリアを選択してから、チェストをリンクしてください。",
   "message.furnacedistributor.chest_look_at": "リンクするチェストかその他のコンテナを見てください。",
-  "message.furnacedistributor.chest_linked": "チェストをリンクしました！%s でここへ回収 · %s + %s でここからかまどに補充します。",
+  "message.furnacedistributor.chest_linked": "チェストをリンクしました！%s でここへ回収 · %s でここからかまどに補充します。",
   "message.furnacedistributor.chest_unlinked": "チェストのリンクを解除しました。アイテムはインベントリに回収されます。",
   "message.furnacedistributor.no_linked_chest": "このエリアにはチェストがリンクされていません。チェストを見て %s を押してください。",
   "message.furnacedistributor.area_activated": "エリア「%s」を有効化 · かまど %s 台",
   "message.furnacedistributor.areas_save_failed": "保存したエリアをディスクに書き込めませんでした。ログを確認してください。",
   "hud.furnacedistributor.named_area": "%s · かまど %s 台",
-  "hud.furnacedistributor.chest_linked": "リンクチェスト · %s + %s: ここからかまどに補充",
+  "hud.furnacedistributor.chest_linked": "リンクチェスト · %s: ここからかまどに補充",
   "areas.furnacedistributor.title": "保存したエリア",
   "areas.furnacedistributor.current": "現在: %s · かまど %s 台 · %s",
   "areas.furnacedistributor.unsaved": "未保存のエリア",
@@ -134,5 +134,6 @@
   "areas.furnacedistributor.invalid_name": "%s 文字以内の名前を入力してください。",
   "areas.furnacedistributor.name_taken": "「%s」という名前のエリアは既にあります。",
   "areas.furnacedistributor.full": "ここには最大 %s 個のエリアを保存できます。",
-  "message.furnacedistributor.chest_full": "リンクしたチェストはいっぱいです"
+  "message.furnacedistributor.chest_full": "リンクしたチェストはいっぱいです",
+  "key.furnacedistributor.supply_chest": "リンクチェストからかまどに補充"
 }

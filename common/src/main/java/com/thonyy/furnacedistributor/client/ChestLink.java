@@ -36,8 +36,8 @@ public final class ChestLink {
         SavedAreas.currentChanged();
         FurnaceSelectionHandler.showConfirmedArea();
         actionBar(mc, Component.translatable("message.furnacedistributor.chest_linked",
-                KeyBindings.COLLECT_KEY.getTranslatedKeyMessage(), mc.options.keyShift.getTranslatedKeyMessage(),
-                KeyBindings.BULK_KEY.getTranslatedKeyMessage()), ChatFormatting.GREEN);
+                KeyBindings.COLLECT_KEY.getTranslatedKeyMessage(),
+                KeyBindings.SUPPLY_CHEST_KEY.getTranslatedKeyMessage()), ChatFormatting.GREEN);
     }
 
     public static void supply(Minecraft mc) {

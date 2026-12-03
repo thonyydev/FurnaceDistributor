@@ -103,13 +103,13 @@
   "message.furnacedistributor.chest_and_inventory_full": "연결된 상자와 인벤토리가 가득 찼습니다! 아이템은 화로에 남아 있습니다.",
   "message.furnacedistributor.chest_needs_area": "먼저 화로 구역을 선택한 다음 상자를 연결하세요.",
   "message.furnacedistributor.chest_look_at": "연결할 상자나 다른 보관함을 바라보세요.",
-  "message.furnacedistributor.chest_linked": "상자 연결됨! %s: 여기로 회수 · %s + %s: 여기서 화로 채우기",
+  "message.furnacedistributor.chest_linked": "상자 연결됨! %s: 여기로 회수 · %s: 여기서 화로 채우기",
   "message.furnacedistributor.chest_unlinked": "상자 연결을 해제했습니다. 아이템은 인벤토리로 회수됩니다.",
   "message.furnacedistributor.no_linked_chest": "이 구역에 연결된 상자가 없습니다. 상자를 바라보고 %s 키를 누르세요.",
   "message.furnacedistributor.area_activated": "구역 \"%s\" 활성화 · 화로 %s개",
   "message.furnacedistributor.areas_save_failed": "저장된 구역을 디스크에 기록할 수 없습니다. 로그를 확인하세요.",
   "hud.furnacedistributor.named_area": "%s · 화로 %s개",
-  "hud.furnacedistributor.chest_linked": "연결된 상자 · %s + %s: 상자에서 화로 채우기",
+  "hud.furnacedistributor.chest_linked": "연결된 상자 · %s: 상자에서 화로 채우기",
   "areas.furnacedistributor.title": "저장된 구역",
   "areas.furnacedistributor.current": "현재: %s · 화로 %s개 · %s",
   "areas.furnacedistributor.unsaved": "저장되지 않은 구역",
@@ -134,5 +134,6 @@
   "areas.furnacedistributor.invalid_name": "%s자 이내의 이름을 입력하세요.",
   "areas.furnacedistributor.name_taken": "\"%s\"(이)라는 구역이 이미 있습니다.",
   "areas.furnacedistributor.full": "여기에는 구역을 최대 %s개까지 저장할 수 있습니다.",
-  "message.furnacedistributor.chest_full": "연결된 상자가 가득 찼습니다"
+  "message.furnacedistributor.chest_full": "연결된 상자가 가득 찼습니다",
+  "key.furnacedistributor.supply_chest": "연결된 상자에서 화로 채우기"
 }

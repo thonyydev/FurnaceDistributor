@@ -75,7 +75,7 @@ public final class SelectionHud {
                     KeyBindings.DISTRIBUTE_KEY.getTranslatedKeyMessage(), KeyBindings.CANCEL_KEY.getTranslatedKeyMessage()), 0xCCCCCC));
             if (FurnaceSelectionHandler.getLinkedChest() != null) {
                 rows.add(new Row(Component.translatable("hud.furnacedistributor.chest_linked",
-                        mc.options.keyShift.getTranslatedKeyMessage(), KeyBindings.BULK_KEY.getTranslatedKeyMessage()), 0xFFAA00));
+                        KeyBindings.SUPPLY_CHEST_KEY.getTranslatedKeyMessage()), 0xFFAA00));
             }
         } else if (SelectionFeedback.isConfirmed(true)) {
             rows.add(new Row(Component.translatable("hud.furnacedistributor.collect_area",

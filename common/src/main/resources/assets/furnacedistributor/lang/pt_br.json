@@ -103,13 +103,13 @@
   "message.furnacedistributor.chest_and_inventory_full": "O baú vinculado e o seu inventário estão cheios! Os itens continuam nas fornalhas.",
   "message.furnacedistributor.chest_needs_area": "Selecione uma área de fornalhas primeiro e depois vincule um baú a ela.",
   "message.furnacedistributor.chest_look_at": "Olhe para um baú ou outro recipiente para vinculá-lo.",
-  "message.furnacedistributor.chest_linked": "Baú vinculado! %s coleta para ele · %s + %s abastece as fornalhas com ele.",
+  "message.furnacedistributor.chest_linked": "Baú vinculado! %s coleta para ele · %s abastece as fornalhas com ele.",
   "message.furnacedistributor.chest_unlinked": "Baú desvinculado. Os itens serão coletados para o seu inventário.",
   "message.furnacedistributor.no_linked_chest": "Nenhum baú vinculado a esta área. Olhe para um baú e aperte %s.",
   "message.furnacedistributor.area_activated": "Área \"%s\" ativa · %s fornalha(s)",
   "message.furnacedistributor.areas_save_failed": "Não foi possível salvar as áreas no disco. Veja o log.",
   "hud.furnacedistributor.named_area": "%s · %s fornalha(s)",
-  "hud.furnacedistributor.chest_linked": "Baú vinculado · %s + %s: abastecer as fornalhas com ele",
+  "hud.furnacedistributor.chest_linked": "Baú vinculado · %s: abastecer as fornalhas com ele",
   "areas.furnacedistributor.title": "Áreas Salvas",
   "areas.furnacedistributor.current": "Atual: %s · %s fornalha(s) · %s",
   "areas.furnacedistributor.unsaved": "Área não salva",
@@ -134,5 +134,6 @@
   "areas.furnacedistributor.invalid_name": "Digite um nome com até %s caracteres.",
   "areas.furnacedistributor.name_taken": "Já existe uma área chamada \"%s\".",
   "areas.furnacedistributor.full": "Você pode salvar até %s áreas aqui.",
-  "message.furnacedistributor.chest_full": "o baú vinculado está cheio"
+  "message.furnacedistributor.chest_full": "o baú vinculado está cheio",
+  "key.furnacedistributor.supply_chest": "Abastecer pelo Baú Vinculado"
 }

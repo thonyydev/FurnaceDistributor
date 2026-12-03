@@ -67,10 +67,14 @@ public final class ClientEvents {
         if (consumeClicks(KeyBindings.BULK_KEY)) {
             drainKeys();
             // B is also vanilla's debug hitbox shortcut when its debug modifier (normally F3) is held.
-            if (!minecraft.options.keyDebugModifier.isDown()) {
-                if (minecraft.player.isShiftKeyDown()) ChestLink.supply(minecraft);
-                else BulkDistributionScreen.open(minecraft);
-            }
+            if (!minecraft.options.keyDebugModifier.isDown()) BulkDistributionScreen.open(minecraft);
+            return;
+        }
+
+        // A key of its own: Sneak + B would collide with vanilla's Ctrl + B narrator toggle when Sneak is Ctrl.
+        if (consumeClicks(KeyBindings.SUPPLY_CHEST_KEY)) {
+            drainKeys();
+            ChestLink.supply(minecraft);
             return;
         }
 
@@ -104,6 +108,7 @@ public final class ClientEvents {
         consumeClicks(KeyBindings.BULK_KEY);
         consumeClicks(KeyBindings.LINK_CHEST_KEY);
         consumeClicks(KeyBindings.AREAS_KEY);
+        consumeClicks(KeyBindings.SUPPLY_CHEST_KEY);
     }
 
     private static boolean consumeClicks(KeyMapping key) {

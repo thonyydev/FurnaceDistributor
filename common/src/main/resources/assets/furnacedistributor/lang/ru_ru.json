@@ -103,13 +103,13 @@
   "message.furnacedistributor.chest_and_inventory_full": "Привязанный сундук и ваш инвентарь заполнены! Предметы остаются в печах.",
   "message.furnacedistributor.chest_needs_area": "Сначала выделите область печей, затем привяжите к ней сундук.",
   "message.furnacedistributor.chest_look_at": "Посмотрите на сундук или другой контейнер, чтобы привязать его.",
-  "message.furnacedistributor.chest_linked": "Сундук привязан! %s собирает в него · %s + %s заполняет печи из него.",
+  "message.furnacedistributor.chest_linked": "Сундук привязан! %s собирает в него · %s заполняет печи из него.",
   "message.furnacedistributor.chest_unlinked": "Сундук отвязан. Предметы будут собираться в ваш инвентарь.",
   "message.furnacedistributor.no_linked_chest": "К этой области не привязан сундук. Посмотрите на сундук и нажмите %s.",
   "message.furnacedistributor.area_activated": "Область «%s» активна · печей: %s",
   "message.furnacedistributor.areas_save_failed": "Не удалось записать сохранённые области на диск. См. журнал.",
   "hud.furnacedistributor.named_area": "%s · печей: %s",
-  "hud.furnacedistributor.chest_linked": "Привязанный сундук · %s + %s: заполнить печи из него",
+  "hud.furnacedistributor.chest_linked": "Привязанный сундук · %s: заполнить печи из него",
   "areas.furnacedistributor.title": "Сохранённые области",
   "areas.furnacedistributor.current": "Текущая: %s · печей: %s · %s",
   "areas.furnacedistributor.unsaved": "Несохранённая область",
@@ -134,5 +134,6 @@
   "areas.furnacedistributor.invalid_name": "Введите название длиной до %s символов.",
   "areas.furnacedistributor.name_taken": "Область с названием «%s» уже есть.",
   "areas.furnacedistributor.full": "Здесь можно сохранить до %s областей.",
-  "message.furnacedistributor.chest_full": "привязанный сундук заполнен"
+  "message.furnacedistributor.chest_full": "привязанный сундук заполнен",
+  "key.furnacedistributor.supply_chest": "Заполнить печи из привязанного сундука"
 }

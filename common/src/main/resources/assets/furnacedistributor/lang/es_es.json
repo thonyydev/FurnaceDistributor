@@ -103,13 +103,13 @@
   "message.furnacedistributor.chest_and_inventory_full": "¡El cofre vinculado y tu inventario están llenos! Los objetos siguen en los hornos.",
   "message.furnacedistributor.chest_needs_area": "Primero selecciona un área de hornos y luego vincúlale un cofre.",
   "message.furnacedistributor.chest_look_at": "Mira un cofre u otro contenedor para vincularlo.",
-  "message.furnacedistributor.chest_linked": "¡Cofre vinculado! %s recoge en él · %s + %s llena los hornos desde él.",
+  "message.furnacedistributor.chest_linked": "¡Cofre vinculado! %s recoge en él · %s llena los hornos desde él.",
   "message.furnacedistributor.chest_unlinked": "Cofre desvinculado. Los objetos se recogerán en tu inventario.",
   "message.furnacedistributor.no_linked_chest": "Esta área no tiene cofre vinculado. Mira un cofre y pulsa %s.",
   "message.furnacedistributor.area_activated": "Área \"%s\" activa · %s horno(s)",
   "message.furnacedistributor.areas_save_failed": "No se pudieron guardar las áreas en el disco. Consulta el registro.",
   "hud.furnacedistributor.named_area": "%s · %s horno(s)",
-  "hud.furnacedistributor.chest_linked": "Cofre vinculado · %s + %s: llenar los hornos desde él",
+  "hud.furnacedistributor.chest_linked": "Cofre vinculado · %s: llenar los hornos desde él",
   "areas.furnacedistributor.title": "Áreas guardadas",
   "areas.furnacedistributor.current": "Actual: %s · %s horno(s) · %s",
   "areas.furnacedistributor.unsaved": "Área sin guardar",
@@ -134,5 +134,6 @@
   "areas.furnacedistributor.invalid_name": "Escribe un nombre de hasta %s caracteres.",
   "areas.furnacedistributor.name_taken": "Ya existe un área llamada \"%s\".",
   "areas.furnacedistributor.full": "Puedes guardar hasta %s áreas aquí.",
-  "message.furnacedistributor.chest_full": "el cofre vinculado está lleno"
+  "message.furnacedistributor.chest_full": "el cofre vinculado está lleno",
+  "key.furnacedistributor.supply_chest": "Llenar hornos desde el cofre vinculado"
 }

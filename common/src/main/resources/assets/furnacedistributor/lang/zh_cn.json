@@ -103,13 +103,13 @@
   "message.furnacedistributor.chest_and_inventory_full": "链接的箱子和你的物品栏都已满！物品仍留在熔炉中。",
   "message.furnacedistributor.chest_needs_area": "请先选择一个熔炉区域，再为其链接箱子。",
   "message.furnacedistributor.chest_look_at": "请看向一个箱子或其他容器以进行链接。",
-  "message.furnacedistributor.chest_linked": "箱子已链接！%s 收集到箱子 · %s + %s 从箱子补充熔炉。",
+  "message.furnacedistributor.chest_linked": "箱子已链接！%s 收集到箱子 · %s 从箱子补充熔炉。",
   "message.furnacedistributor.chest_unlinked": "已取消链接箱子。物品将收集到你的物品栏。",
   "message.furnacedistributor.no_linked_chest": "此区域未链接箱子。看向一个箱子并按 %s。",
   "message.furnacedistributor.area_activated": "区域“%s”已启用 · %s 个熔炉",
   "message.furnacedistributor.areas_save_failed": "无法将已保存区域写入磁盘。请查看日志。",
   "hud.furnacedistributor.named_area": "%s · %s 个熔炉",
-  "hud.furnacedistributor.chest_linked": "链接的箱子 · %s + %s：从箱子补充熔炉",
+  "hud.furnacedistributor.chest_linked": "链接的箱子 · %s：从箱子补充熔炉",
   "areas.furnacedistributor.title": "已保存区域",
   "areas.furnacedistributor.current": "当前：%s · %s 个熔炉 · %s",
   "areas.furnacedistributor.unsaved": "未保存的区域",
@@ -134,5 +134,6 @@
   "areas.furnacedistributor.invalid_name": "请输入不超过 %s 个字符的名称。",
   "areas.furnacedistributor.name_taken": "已有名为“%s”的区域。",
   "areas.furnacedistributor.full": "这里最多可保存 %s 个区域。",
-  "message.furnacedistributor.chest_full": "链接的箱子已满"
+  "message.furnacedistributor.chest_full": "链接的箱子已满",
+  "key.furnacedistributor.supply_chest": "从链接的箱子补充熔炉"
 }

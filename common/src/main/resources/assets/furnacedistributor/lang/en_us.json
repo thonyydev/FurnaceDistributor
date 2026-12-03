@@ -103,13 +103,13 @@
   "message.furnacedistributor.chest_and_inventory_full": "The linked chest and your inventory are full! The items remain in the furnaces.",
   "message.furnacedistributor.chest_needs_area": "Select a furnace area first, then link a chest to it.",
   "message.furnacedistributor.chest_look_at": "Look at a chest or other container to link it.",
-  "message.furnacedistributor.chest_linked": "Chest linked! %s collects into it · %s + %s fills the furnaces from it.",
+  "message.furnacedistributor.chest_linked": "Chest linked! %s collects into it · %s fills the furnaces from it.",
   "message.furnacedistributor.chest_unlinked": "Chest unlinked. Items will be collected into your inventory.",
   "message.furnacedistributor.no_linked_chest": "No chest is linked to this area. Look at a chest and press %s.",
   "message.furnacedistributor.area_activated": "Area \"%s\" is active · %s furnace(s)",
   "message.furnacedistributor.areas_save_failed": "Saved areas could not be written to disk. See the log.",
   "hud.furnacedistributor.named_area": "%s · %s furnace(s)",
-  "hud.furnacedistributor.chest_linked": "Linked chest · %s + %s: fill furnaces from it",
+  "hud.furnacedistributor.chest_linked": "Linked chest · %s: fill furnaces from it",
   "areas.furnacedistributor.title": "Saved Areas",
   "areas.furnacedistributor.current": "Current: %s · %s furnace(s) · %s",
   "areas.furnacedistributor.unsaved": "Unsaved area",
@@ -134,5 +134,6 @@
   "areas.furnacedistributor.invalid_name": "Enter a name with up to %s characters.",
   "areas.furnacedistributor.name_taken": "Another area is already called \"%s\".",
   "areas.furnacedistributor.full": "You can save up to %s areas here.",
-  "message.furnacedistributor.chest_full": "the linked chest is full"
+  "message.furnacedistributor.chest_full": "the linked chest is full",
+  "key.furnacedistributor.supply_chest": "Fill Furnaces from Linked Chest"
 }
