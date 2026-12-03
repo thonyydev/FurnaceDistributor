@@ -65,6 +65,12 @@ public final class FurnaceSelectionHandler {
         BlockPos pos =
                 ((BlockHitResult) hitResult).getBlockPos();
 
+        // R on a chest (outside a pending selection) links it to the current area, or unlinks it.
+        if (!selectionMode && ChestLink.isLinkable(mc, pos)) {
+            ChestLink.toggleAt(mc, pos);
+            return;
+        }
+
         if (!SelectionPreview.isSupportedFurnace(mc, pos)) {
             PlayerFeedback.actionBar(mc.player, Component.translatable(
                                     "message.furnacedistributor.invalid_block"

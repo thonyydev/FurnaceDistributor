@@ -28,8 +28,11 @@ public final class SavedAreasChecks {
             check(code == com.mojang.blaze3d.platform.InputConstants.UNKNOWN.getValue() || defaults.add(code),
                     "default key of " + key.getName() + " is not shared with another mod action");
         }
-        check(KeyBindings.SUPPLY_CHEST_KEY.getDefaultKey().getValue() == com.mojang.blaze3d.platform.InputConstants.KEY_J,
-                "filling from the chest has its own key (no Sneak + B, which is Ctrl + B narrator when Sneak is Ctrl)");
+        // R links chests and the B menu holds the rest; these shortcuts exist only for players who bind them.
+        for (var optional : List.of(KeyBindings.LINK_CHEST_KEY, KeyBindings.SUPPLY_CHEST_KEY, KeyBindings.AREAS_KEY)) {
+            check(optional.getDefaultKey().getValue() == com.mojang.blaze3d.platform.InputConstants.UNKNOWN.getValue(),
+                    optional.getName() + " is unbound by default");
+        }
     }
 
     private static void names() {

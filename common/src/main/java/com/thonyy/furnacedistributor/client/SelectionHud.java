@@ -72,14 +72,24 @@ public final class SelectionHud {
             rows.add(new Row(title.copy().withStyle(style -> style.withBold(true)), 0x55FFFF));
             rows.add(new Row(Component.translatable("hud.furnacedistributor.area_controls",
                     KeyBindings.COLLECT_KEY.getTranslatedKeyMessage(), mc.options.keyShift.getTranslatedKeyMessage(),
-                    KeyBindings.DISTRIBUTE_KEY.getTranslatedKeyMessage(), KeyBindings.CANCEL_KEY.getTranslatedKeyMessage()), 0xCCCCCC));
+                    KeyBindings.DISTRIBUTE_KEY.getTranslatedKeyMessage(), KeyBindings.BULK_KEY.getTranslatedKeyMessage(),
+                    KeyBindings.CANCEL_KEY.getTranslatedKeyMessage()), 0xCCCCCC));
             if (FurnaceSelectionHandler.getLinkedChest() != null) {
                 rows.add(new Row(Component.translatable("hud.furnacedistributor.chest_linked",
-                        KeyBindings.SUPPLY_CHEST_KEY.getTranslatedKeyMessage()), 0xFFAA00));
+                        KeyBindings.COLLECT_KEY.getTranslatedKeyMessage()), 0xFFAA00));
             }
         } else if (SelectionFeedback.isConfirmed(true)) {
             rows.add(new Row(Component.translatable("hud.furnacedistributor.collect_area",
                     SelectionFeedback.getFurnaceCount()).withStyle(style -> style.withBold(true)), 0xCC88FF));
+        }
+        // Looking at a container with an area selected: say what R does to it.
+        if (!distributing && !collecting && FurnaceSelectionHandler.hasConfirmedArea()) {
+            BlockPos target = FurnaceSelectionHandler.getLookingAtPos(mc);
+            if (ChestLink.isLinkable(mc, target)) {
+                rows.add(new Row(Component.translatable(ChestLink.isLinked(mc, target)
+                                ? "hud.furnacedistributor.unlink_chest" : "hud.furnacedistributor.link_chest",
+                        KeyBindings.DISTRIBUTE_KEY.getTranslatedKeyMessage()), 0xFFAA00));
+            }
         }
         List<Row> tips = new ArrayList<>(2);
         if (SelectionFeedback.hasTip() && ClientConfig.get().showContextualTips) {

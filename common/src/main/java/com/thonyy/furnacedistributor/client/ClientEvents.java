@@ -67,11 +67,11 @@ public final class ClientEvents {
         if (consumeClicks(KeyBindings.BULK_KEY)) {
             drainKeys();
             // B is also vanilla's debug hitbox shortcut when its debug modifier (normally F3) is held.
-            if (!minecraft.options.keyDebugModifier.isDown()) BulkDistributionScreen.open(minecraft);
+            if (!minecraft.options.keyDebugModifier.isDown()) DistributorMenuScreen.open(minecraft);
             return;
         }
 
-        // A key of its own: Sneak + B would collide with vanilla's Ctrl + B narrator toggle when Sneak is Ctrl.
+        // Optional shortcuts (unbound by default) for actions that also live in the B menu.
         if (consumeClicks(KeyBindings.SUPPLY_CHEST_KEY)) {
             drainKeys();
             ChestLink.supply(minecraft);
@@ -80,8 +80,7 @@ public final class ClientEvents {
 
         if (consumeClicks(KeyBindings.AREAS_KEY)) {
             drainKeys();
-            // H is vanilla's advanced-tooltips debug shortcut together with the debug modifier.
-            if (!minecraft.options.keyDebugModifier.isDown()) SavedAreasScreen.open(minecraft);
+            SavedAreasScreen.open(minecraft, null);
             return;
         }
 

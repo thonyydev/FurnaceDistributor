@@ -37,20 +37,7 @@ public final class Collector {
 
         // A seleção pendente e o atalho contextual têm prioridade, sem substituir a área salva.
         if (action == CollectionShortcut.Action.COLLECT_SAVED) {
-            SelectionFeedback.collectedSavedArea();
-            BlockPos chest = FurnaceSelectionHandler.getLinkedChest();
-            if (chest != null) {
-                ModNetworking.sendChestCollect(new ChestCollectPacket(FurnaceSelectionHandler.getLastConfirmedFirstPos(),
-                        FurnaceSelectionHandler.getLastConfirmedSecondPos(), chest));
-                return;
-            }
-            ModNetworking.sendCollect(
-                    new CollectPacket(
-                            FurnaceSelectionHandler.getLastConfirmedFirstPos(),
-                            FurnaceSelectionHandler.getLastConfirmedSecondPos()
-                    )
-            );
-
+            collectCurrentArea();
             return;
         }
 
@@ -139,6 +126,20 @@ public final class Collector {
                         secondPos
                 )
         );
+    }
+
+    /** Collects the current area, into its linked chest first when it has one. */
+    static void collectCurrentArea() {
+        if (!FurnaceSelectionHandler.hasConfirmedArea()) return;
+        SelectionFeedback.collectedSavedArea();
+        BlockPos chest = FurnaceSelectionHandler.getLinkedChest();
+        if (chest != null) {
+            ModNetworking.sendChestCollect(new ChestCollectPacket(FurnaceSelectionHandler.getLastConfirmedFirstPos(),
+                    FurnaceSelectionHandler.getLastConfirmedSecondPos(), chest));
+            return;
+        }
+        ModNetworking.sendCollect(new CollectPacket(FurnaceSelectionHandler.getLastConfirmedFirstPos(),
+                FurnaceSelectionHandler.getLastConfirmedSecondPos()));
     }
 
     public static void tick() {
