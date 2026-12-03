@@ -3,7 +3,6 @@ package com.thonyy.furnacedistributor.client;
 import com.mojang.blaze3d.platform.InputConstants;
 import dev.architectury.registry.client.keymappings.KeyMappingRegistry;
 import net.minecraft.client.KeyMapping;
-import org.lwjgl.glfw.GLFW;
 
 public final class KeyBindings {
 
@@ -13,33 +12,33 @@ public final class KeyBindings {
     public static final KeyMapping DISTRIBUTE_KEY =
             new KeyMapping(
                     "key.furnacedistributor.distribute",
-                    InputConstants.Type.KEYSYM,
-                    GLFW.GLFW_KEY_R,
+                    InputConstants.Type.KEYBOARD,
+                    InputConstants.KEY_R,
                     CATEGORY
             );
 
     public static final KeyMapping COLLECT_KEY =
             new KeyMapping(
                     "key.furnacedistributor.collect",
-                    InputConstants.Type.KEYSYM,
-                    GLFW.GLFW_KEY_C,
+                    InputConstants.Type.KEYBOARD,
+                    InputConstants.KEY_C,
                     CATEGORY
             );
 
     public static final KeyMapping CANCEL_KEY =
             new KeyMapping(
                     "key.furnacedistributor.cancel",
-                    InputConstants.Type.KEYSYM,
-                    GLFW.GLFW_KEY_X,
+                    InputConstants.Type.KEYBOARD,
+                    InputConstants.KEY_X,
                     CATEGORY
             );
 
     public static final KeyMapping SETTINGS_KEY = new KeyMapping(
-            "key.furnacedistributor.settings", InputConstants.Type.KEYSYM,
-            GLFW.GLFW_KEY_UNKNOWN, CATEGORY);
+            "key.furnacedistributor.settings", InputConstants.Type.KEYBOARD,
+            InputConstants.UNKNOWN.getValue(), CATEGORY);
 
     public static final KeyMapping BULK_KEY = new KeyMapping(
-            "key.furnacedistributor.bulk", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_B, CATEGORY);
+            "key.furnacedistributor.bulk", InputConstants.Type.KEYBOARD, InputConstants.KEY_B, CATEGORY);
 
     public static void register() {
         KeyMappingRegistry.register(DISTRIBUTE_KEY);

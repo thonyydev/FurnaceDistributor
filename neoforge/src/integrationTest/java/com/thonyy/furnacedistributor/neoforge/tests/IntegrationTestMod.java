@@ -17,8 +17,7 @@ import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.ModList;
 import net.neoforged.fml.common.Mod;
 import net.neoforged.neoforge.event.RegisterGameTestsEvent;
-import net.neoforged.neoforge.common.NeoForge;
-import net.neoforged.neoforge.event.furnace.FurnaceFuelBurnTimeEvent;
+import net.minecraft.world.level.storage.loot.providers.number.ints.ContextIntProviders;
 import net.neoforged.neoforge.registries.DeferredRegister;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.Items;
@@ -26,9 +25,11 @@ import net.minecraft.world.item.Items;
 @Mod("furnacedistributor_tests")
 public final class IntegrationTestMod {
     private static final DeferredRegister.Items ITEMS = DeferredRegister.createItems("furnacedistributor_tests");
-    static final DeferredItem<Item> GENERATOR_FUEL = ITEMS.registerSimpleItem("generator_fuel");
+    static final DeferredItem<Item> GENERATOR_FUEL = ITEMS.registerSimpleItem(
+            "generator_fuel", properties -> properties.cookingFuel(ContextIntProviders.COOKING_TIME_COAL));
     static final DeferredItem<Item> REMAINDER_FUEL = ITEMS.registerSimpleItem(
-            "remainder_fuel", properties -> properties.craftRemainder(new ItemStackTemplate(Items.BUCKET)));
+            "remainder_fuel", properties -> properties.craftRemainder(new ItemStackTemplate(Items.BUCKET))
+                    .cookingFuel(ContextIntProviders.COOKING_TIME_COAL));
 
     private static final DeferredRegister<Consumer<GameTestHelper>> FUNCTIONS =
             DeferredRegister.create(Registries.TEST_FUNCTION, "furnacedistributor_tests");
@@ -84,11 +85,6 @@ public final class IntegrationTestMod {
             add("generatorgametests.realgeneratorproducesenergywithoutoutputorxp", GeneratorGameTests::realGeneratorProducesEnergyWithoutOutputOrXp);
         }
         FUNCTIONS.register(bus);
-        NeoForge.EVENT_BUS.addListener((FurnaceFuelBurnTimeEvent event) -> {
-            if (event.getItemStack().is(GENERATOR_FUEL.get()) || event.getItemStack().is(REMAINDER_FUEL.get())) {
-                event.setBurnTime(1600);
-            }
-        });
         bus.addListener((RegisterGameTestsEvent event) -> {
             var environment = event.registerEnvironment(Identifier.fromNamespaceAndPath("furnacedistributor_tests", "default"),
                     new TestEnvironmentDefinition.AllOf());

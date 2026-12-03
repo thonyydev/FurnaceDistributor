@@ -7,6 +7,7 @@ import com.thonyy.furnacedistributor.furnace.FurnaceRecipes;
 import com.thonyy.furnacedistributor.furnace.FurnaceTarget;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.server.level.ServerPlayer;
@@ -131,7 +132,7 @@ public final class DistributionManager {
 
     private static Plan plan(ServerPlayer player, List<FurnaceTarget> furnaces, ItemStack heldItem) {
         // Preserve the established preference for fuel when an item is both fuel and input.
-        boolean fuel = player.level().fuelValues().isFuel(heldItem);
+        boolean fuel = heldItem.has(DataComponents.COOKING_FUEL);
         int[] capacities = new int[furnaces.size()];
         FurnaceTransfer.Inputs[] inputs = new FurnaceTransfer.Inputs[furnaces.size()];
         int eligible = 0;

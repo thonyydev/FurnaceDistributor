@@ -21,7 +21,7 @@ import static com.thonyy.furnacedistributor.neoforge.tests.IronGameTests.*;
 import static com.thonyy.furnacedistributor.neoforge.tests.VanillaGameTests.*;
 import static ironfurnaces.tileentity.furnaces.BlockIronFurnaceTileBase.*;
 
-/** Actual Iron Furnaces 26.2 / 1.0.0 entities and ticks; never included in production jars. */
+/** Actual Iron Furnaces 26.3 / 1.2.0 entities and ticks; never included in production jars. */
 public class GeneratorGameTests {
     private static ItemStack augment(String name) {
         return new ItemStack(BuiltInRegistries.ITEM.getValue(Identifier.fromNamespaceAndPath("ironfurnaces", "augment_" + name)));

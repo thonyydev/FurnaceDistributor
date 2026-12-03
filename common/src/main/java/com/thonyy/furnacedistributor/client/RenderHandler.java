@@ -113,8 +113,8 @@ public final class RenderHandler {
             Vec3 location = Vec3.atCenterOf(pos).add(0, 0.8 + captured.bobbing, 0);
             pose.pushPose();
             pose.translate(location.x, location.y, location.z);
-            pose.mulPose(captured.rotation);
-            pose.mulPose(Axis.YP.rotationDegrees(180));
+            pose.rotate(captured.rotation);
+            pose.rotateDegrees(Axis.YP, 180);
             pose.scale(0.5f, 0.5f, 0.5f);
             captured.item.submit(pose, collector, 0xF000F0, OverlayTexture.NO_OVERLAY, 0);
             pose.popPose();
