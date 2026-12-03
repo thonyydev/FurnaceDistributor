@@ -2,6 +2,7 @@ plugins {
     id 'dev.architectury.loom-no-remap' version '1.17.493' apply false
     id 'architectury-plugin' version '3.5.170'
     id 'com.gradleup.shadow' version '9.4.3' apply false
+    id 'me.modmuss50.mod-publish-plugin' version '2.2.1'
 }
 
 architectury {
@@ -70,5 +71,50 @@ subprojects {
             // The repositories here will be used for publishing your artifact, not for
             // retrieving dependencies.
         }
+    }
+}
+
+// CurseForge publishing: `./gradlew publishMods`. Without CURSEFORGE_API_KEY it is a dry run
+// (files land in build/publishMods). CI runs it from .github/workflows/publish.yml on each GitHub release.
+evaluationDependsOn(':fabric')
+evaluationDependsOn(':neoforge')
+
+def releaseVersion = "$rootProject.mod_version+$rootProject.minecraft_version"
+def releaseChangelog = providers.environmentVariable('CHANGELOG')
+        .orElse("See the [GitHub releases](https://github.com/thonyydev/FurnaceDistributor/releases) for details.")
+
+publishMods {
+    def lowerVersion = rootProject.mod_version.toLowerCase()
+    type = lowerVersion.contains('alpha') ? ALPHA
+            : (lowerVersion.contains('beta') || lowerVersion.contains('rc')) ? BETA
+            : STABLE
+    changelog = releaseChangelog
+    version = releaseVersion
+    dryRun = providers.environmentVariable('CURSEFORGE_API_KEY').getOrNull() == null
+
+    def cfOptions = curseforgeOptions {
+        accessToken = providers.environmentVariable('CURSEFORGE_API_KEY')
+        projectId = '1423079'
+        projectSlug = 'furnace-distributor'
+        minecraftVersions.add(rootProject.minecraft_version)
+        client = true
+        server = true
+    }
+
+    curseforge('curseforgeFabric') {
+        from cfOptions
+        file = project(':fabric').tasks.named('shadowJar').flatMap { it.archiveFile }
+        displayName = "$rootProject.mod_name $releaseVersion (Fabric)"
+        modLoaders.add('fabric')
+        requires('fabric-api', 'architectury-api')
+        optional('modmenu')
+    }
+
+    curseforge('curseforgeNeoForge') {
+        from cfOptions
+        file = project(':neoforge').tasks.named('shadowJar').flatMap { it.archiveFile }
+        displayName = "$rootProject.mod_name $releaseVersion (NeoForge)"
+        modLoaders.add('neoforge')
+        requires('architectury-api')
     }
 }

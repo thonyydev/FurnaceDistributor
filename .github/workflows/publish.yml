@@ -1,0 +1,78 @@
+name: Publish to CurseForge
+
+# Runs when a GitHub release is published. The release tag must contain
+# `<mod_version>+<minecraft_version>` from gradle.properties (e.g. `4.0.1+26.2`),
+# and the release notes become the CurseForge changelog.
+on:
+  release:
+    types: [published]
+
+permissions:
+  contents: write # attach the jars to the GitHub release
+
+concurrency:
+  group: publish-${{ github.event.release.tag_name }}
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+
+    steps:
+      - name: Checkout release tag
+        uses: actions/checkout@v6
+
+      - name: Read versions and check the tag
+        id: versions
+        shell: bash
+        env:
+          TAG: ${{ github.event.release.tag_name }}
+        run: |
+          prop() { grep -E "^$1\s*=" gradle.properties | head -1 | cut -d= -f2 | tr -d '[:space:]'; }
+          MOD_VERSION="$(prop mod_version)"
+          MC_VERSION="$(prop minecraft_version)"
+          EXPECTED="$MOD_VERSION+$MC_VERSION"
+
+          if [[ "$TAG" != *"$EXPECTED"* ]]; then
+            echo "::error::Tag '$TAG' does not match gradle.properties ($EXPECTED). Bump mod_version or fix the tag."
+            exit 1
+          fi
+
+          case "$MC_VERSION" in
+            26.*)            JAVA_VERSION=25 ;;
+            1.21.*|1.20.5|1.20.6) JAVA_VERSION=21 ;;
+            *)               JAVA_VERSION=17 ;;
+          esac
+
+          echo "java=$JAVA_VERSION" >> "$GITHUB_OUTPUT"
+          echo "Publishing $EXPECTED with Java $JAVA_VERSION"
+
+      - name: Set up Java
+        uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: ${{ steps.versions.outputs.java }}
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v6
+
+      - name: Build, test and publish
+        env:
+          CURSEFORGE_API_KEY: ${{ secrets.CURSEFORGE_API_KEY }}
+          CHANGELOG: ${{ github.event.release.body }}
+        run: |
+          if [ -z "$CURSEFORGE_API_KEY" ]; then
+            echo "::error::Secret CURSEFORGE_API_KEY is not set."
+            exit 1
+          fi
+          bash ./gradlew clean build publishMods --no-daemon --stacktrace
+
+      - name: Attach jars to the GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.event.release.tag_name }}
+        run: |
+          gh release upload "$TAG" \
+            $(ls fabric/build/libs/*.jar neoforge/build/libs/*.jar | grep -v -E -- '-(dev|sources)\.jar$') \
+            --clobber
