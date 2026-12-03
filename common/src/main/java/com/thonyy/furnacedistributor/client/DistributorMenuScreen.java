@@ -31,7 +31,13 @@ public final class DistributorMenuScreen extends Screen {
     }
 
     @Override protected void init() {
-        panelWidth = Math.min(260, width - 16);
+        // Wide enough for the longest label in the current language, so no button text is cut off.
+        int unlinkWidth = label("menu.furnacedistributor.unlink") + 16;
+        int needed = Math.max(label("menu.furnacedistributor.supply") + 16 + 4 + unlinkWidth,
+                Math.max(Math.max(label("menu.furnacedistributor.bulk"), label("menu.furnacedistributor.collect_chest")),
+                        Math.max(label("menu.furnacedistributor.collect"), Math.max(label("menu.furnacedistributor.areas"),
+                                label("menu.furnacedistributor.settings")))) + 16);
+        panelWidth = Math.min(Math.max(280, needed + 16), width - 16);
         panelHeight = 46 + 6 * ROW + 4;
         left = (width - panelWidth) / 2;
         top = Math.max(4, (height - panelHeight) / 2);
@@ -48,7 +54,6 @@ public final class DistributorMenuScreen extends Screen {
         if (!area) bulk.setTooltip(needsArea);
         y += ROW;
 
-        int unlinkWidth = Math.min(90, inner / 3);
         Button supply = addRenderableWidget(Button.builder(Component.translatable("menu.furnacedistributor.supply"),
                 button -> run(() -> ChestLink.supply(minecraft))).bounds(left + 8, y, inner - unlinkWidth - 4, 20).build());
         supply.active = chest;
@@ -74,6 +79,10 @@ public final class DistributorMenuScreen extends Screen {
         y += ROW;
         addRenderableWidget(Button.builder(Component.translatable("gui.done"), button -> onClose())
                 .bounds(width / 2 - 50, y, 100, 20).build());
+    }
+
+    private int label(String key) {
+        return font.width(Component.translatable(key));
     }
 
     /** Closes the menu first, so the action's own screen or action-bar feedback is what the player sees. */
