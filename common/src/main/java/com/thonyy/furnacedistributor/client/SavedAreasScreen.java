@@ -38,14 +38,22 @@ public final class SavedAreasScreen extends Screen {
     private Button rename;
     private Button delete;
 
-    public static void open(Minecraft mc) {
+    private final Screen parent;
+
+    /** {@code parent} is the screen Done returns to (the menu), or null to return to the game. */
+    public static void open(Minecraft mc, Screen parent) {
         if (mc.level == null || SavedAreas.scopeKey(mc) == null) return;
-        mc.gui.setScreen(new SavedAreasScreen(mc.level));
+        mc.gui.setScreen(new SavedAreasScreen(mc.level, parent));
     }
 
-    private SavedAreasScreen(ClientLevel level) {
+    private SavedAreasScreen(ClientLevel level, Screen parent) {
         super(Component.translatable("areas.furnacedistributor.title"));
         this.level = level;
+        this.parent = parent;
+    }
+
+    @Override public void onClose() {
+        minecraft.gui.setScreen(parent);
     }
 
     @Override protected void init() {
@@ -111,7 +119,7 @@ public final class SavedAreasScreen extends Screen {
     private void use() {
         SavedAreas.Area area = SavedAreas.use(selected);
         if (area == null) return;
-        onClose();
+        minecraft.gui.setScreen(null);
         FurnaceSelectionHandler.showConfirmedArea();
         PlayerFeedback.actionBar(minecraft.player, Component.translatable("message.furnacedistributor.area_activated",
                 area.name, area.furnaces).withStyle(ChatFormatting.GREEN));
@@ -209,7 +217,7 @@ public final class SavedAreasScreen extends Screen {
 
     @Override public void tick() {
         // A world or dimension change means this list no longer applies.
-        if (minecraft.level != level || minecraft.player == null || !minecraft.player.isAlive()) onClose();
+        if (minecraft.level != level || minecraft.player == null || !minecraft.player.isAlive()) minecraft.gui.setScreen(null);
     }
 
     @Override public boolean isPauseScreen() { return false; }

@@ -41,10 +41,13 @@ public final class KeyBindings {
             "key.furnacedistributor.bulk", InputConstants.Type.KEYBOARD, InputConstants.KEY_B, CATEGORY);
 
     public static final KeyMapping LINK_CHEST_KEY = new KeyMapping(
-            "key.furnacedistributor.link_chest", InputConstants.Type.KEYBOARD, InputConstants.KEY_K, CATEGORY);
+            "key.furnacedistributor.link_chest", InputConstants.Type.KEYBOARD, InputConstants.UNKNOWN.getValue(), CATEGORY);
+
+    public static final KeyMapping SUPPLY_CHEST_KEY = new KeyMapping(
+            "key.furnacedistributor.supply_chest", InputConstants.Type.KEYBOARD, InputConstants.UNKNOWN.getValue(), CATEGORY);
 
     public static final KeyMapping AREAS_KEY = new KeyMapping(
-            "key.furnacedistributor.areas", InputConstants.Type.KEYBOARD, InputConstants.KEY_H, CATEGORY);
+            "key.furnacedistributor.areas", InputConstants.Type.KEYBOARD, InputConstants.UNKNOWN.getValue(), CATEGORY);
 
     public static void register() {
         KeyMappingRegistry.register(DISTRIBUTE_KEY);
@@ -54,6 +57,7 @@ public final class KeyBindings {
         KeyMappingRegistry.register(BULK_KEY);
         KeyMappingRegistry.register(LINK_CHEST_KEY);
         KeyMappingRegistry.register(AREAS_KEY);
+        KeyMappingRegistry.register(SUPPLY_CHEST_KEY);
     }
 
     private KeyBindings() {

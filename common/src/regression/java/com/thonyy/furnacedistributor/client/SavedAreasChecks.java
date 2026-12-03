@@ -15,7 +15,24 @@ public final class SavedAreasChecks {
         names();
         validation();
         lifecycle();
+        keys();
         return checks;
+    }
+
+    private static void keys() {
+        var keys = List.of(KeyBindings.DISTRIBUTE_KEY, KeyBindings.COLLECT_KEY, KeyBindings.CANCEL_KEY, KeyBindings.SETTINGS_KEY,
+                KeyBindings.BULK_KEY, KeyBindings.LINK_CHEST_KEY, KeyBindings.SUPPLY_CHEST_KEY, KeyBindings.AREAS_KEY);
+        var defaults = new java.util.HashSet<Integer>();
+        for (var key : keys) {
+            int code = key.getDefaultKey().getValue();
+            check(code == com.mojang.blaze3d.platform.InputConstants.UNKNOWN.getValue() || defaults.add(code),
+                    "default key of " + key.getName() + " is not shared with another mod action");
+        }
+        // R links chests and the B menu holds the rest; these shortcuts exist only for players who bind them.
+        for (var optional : List.of(KeyBindings.LINK_CHEST_KEY, KeyBindings.SUPPLY_CHEST_KEY, KeyBindings.AREAS_KEY)) {
+            check(optional.getDefaultKey().getValue() == com.mojang.blaze3d.platform.InputConstants.UNKNOWN.getValue(),
+                    optional.getName() + " is unbound by default");
+        }
     }
 
     private static void names() {

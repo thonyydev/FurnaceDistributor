@@ -72,14 +72,28 @@ public final class SelectionHud {
             rows.add(new Row(title.copy().withStyle(style -> style.withBold(true)), 0x55FFFF));
             rows.add(new Row(Component.translatable("hud.furnacedistributor.area_controls",
                     KeyBindings.COLLECT_KEY.getTranslatedKeyMessage(), mc.options.keyShift.getTranslatedKeyMessage(),
-                    KeyBindings.DISTRIBUTE_KEY.getTranslatedKeyMessage(), KeyBindings.CANCEL_KEY.getTranslatedKeyMessage()), 0xCCCCCC));
+                    KeyBindings.DISTRIBUTE_KEY.getTranslatedKeyMessage(), KeyBindings.BULK_KEY.getTranslatedKeyMessage(),
+                    KeyBindings.CANCEL_KEY.getTranslatedKeyMessage()), 0xCCCCCC));
             if (FurnaceSelectionHandler.getLinkedChest() != null) {
                 rows.add(new Row(Component.translatable("hud.furnacedistributor.chest_linked",
-                        mc.options.keyShift.getTranslatedKeyMessage(), KeyBindings.BULK_KEY.getTranslatedKeyMessage()), 0xFFAA00));
+                        KeyBindings.COLLECT_KEY.getTranslatedKeyMessage()), 0xFFAA00));
             }
         } else if (SelectionFeedback.isConfirmed(true)) {
             rows.add(new Row(Component.translatable("hud.furnacedistributor.collect_area",
                     SelectionFeedback.getFurnaceCount()).withStyle(style -> style.withBold(true)), 0xCC88FF));
+        }
+        // Looking at a container with an area selected: name the mod, say what linking does, then the key.
+        if (!distributing && !collecting && FurnaceSelectionHandler.hasConfirmedArea()) {
+            BlockPos target = FurnaceSelectionHandler.getLookingAtPos(mc);
+            if (ChestLink.isLinkable(mc, target)) {
+                boolean linked = ChestLink.isLinked(mc, target);
+                rows.add(new Row(Component.translatable(linked ? "hud.furnacedistributor.linked_chest_title"
+                        : "hud.furnacedistributor.chest_title").withStyle(style -> style.withBold(true)), 0xFFAA00));
+                rows.add(new Row(Component.translatable(linked ? "hud.furnacedistributor.chest_linked_hint"
+                        : "hud.furnacedistributor.chest_link_hint"), 0xCCCCCC));
+                rows.add(new Row(Component.translatable(linked ? "hud.furnacedistributor.unlink_chest"
+                        : "hud.furnacedistributor.link_chest", KeyBindings.DISTRIBUTE_KEY.getTranslatedKeyMessage()), 0xFFAA00));
+            }
         }
         List<Row> tips = new ArrayList<>(2);
         if (SelectionFeedback.hasTip() && ClientConfig.get().showContextualTips) {

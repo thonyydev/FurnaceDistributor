@@ -67,17 +67,20 @@ public final class ClientEvents {
         if (consumeClicks(KeyBindings.BULK_KEY)) {
             drainKeys();
             // B is also vanilla's debug hitbox shortcut when its debug modifier (normally F3) is held.
-            if (!minecraft.options.keyDebugModifier.isDown()) {
-                if (minecraft.player.isShiftKeyDown()) ChestLink.supply(minecraft);
-                else BulkDistributionScreen.open(minecraft);
-            }
+            if (!minecraft.options.keyDebugModifier.isDown()) DistributorMenuScreen.open(minecraft);
+            return;
+        }
+
+        // Optional shortcuts (unbound by default) for actions that also live in the B menu.
+        if (consumeClicks(KeyBindings.SUPPLY_CHEST_KEY)) {
+            drainKeys();
+            ChestLink.supply(minecraft);
             return;
         }
 
         if (consumeClicks(KeyBindings.AREAS_KEY)) {
             drainKeys();
-            // H is vanilla's advanced-tooltips debug shortcut together with the debug modifier.
-            if (!minecraft.options.keyDebugModifier.isDown()) SavedAreasScreen.open(minecraft);
+            SavedAreasScreen.open(minecraft, null);
             return;
         }
 
@@ -104,6 +107,7 @@ public final class ClientEvents {
         consumeClicks(KeyBindings.BULK_KEY);
         consumeClicks(KeyBindings.LINK_CHEST_KEY);
         consumeClicks(KeyBindings.AREAS_KEY);
+        consumeClicks(KeyBindings.SUPPLY_CHEST_KEY);
     }
 
     private static boolean consumeClicks(KeyMapping key) {
