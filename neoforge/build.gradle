@@ -42,9 +42,9 @@ dependencies {
     implementation "dev.architectury:architectury-neoforge:$rootProject.architectury_api_version"
 
     // Optional integration; never bundled and never present in common/Fabric's classpaths.
-    compileOnly('curse.maven:iron-furnaces-fabric-neoforge-1506700:8573189') { transitive = false }
+    compileOnly('curse.maven:iron-furnaces-fabric-neoforge-1506700:9208747') { transitive = false }
     if (providers.gradleProperty('withIronFurnaces').getOrElse('false').toBoolean()) {
-        localRuntime('curse.maven:iron-furnaces-fabric-neoforge-1506700:8573189') { transitive = false }
+        localRuntime('curse.maven:iron-furnaces-fabric-neoforge-1506700:9208747') { transitive = false }
     }
 
     common(project(':common')) {

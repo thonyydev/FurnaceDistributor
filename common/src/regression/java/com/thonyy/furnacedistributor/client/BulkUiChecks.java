@@ -94,12 +94,12 @@ public final class BulkUiChecks {
             summary = (TranslatableContents) ((Component) get(screen, "summary")).getContents();
             check(java.util.Arrays.equals(summary.getArgs(), new Object[]{12L, 1, 32}) && slots[9].getMessage().getString().contains("12"),
                     "live inventory changes update the visible quantity and narration");
-            check(KeyBindings.BULK_KEY.getDefaultKey().getValue() == org.lwjgl.glfw.GLFW.GLFW_KEY_B, "bulk default key is B");
+            check(KeyBindings.BULK_KEY.getDefaultKey().getValue() == com.mojang.blaze3d.platform.InputConstants.KEY_B, "bulk default key is B");
             var key = KeyBindings.BULK_KEY;
             try {
-                key.setKey(com.mojang.blaze3d.platform.InputConstants.Type.KEYSYM.getOrCreate(org.lwjgl.glfw.GLFW.GLFW_KEY_G));
-                check(key.matches(new net.minecraft.client.input.KeyEvent(org.lwjgl.glfw.GLFW.GLFW_KEY_G, 0, 0))
-                        && !key.matches(new net.minecraft.client.input.KeyEvent(org.lwjgl.glfw.GLFW.GLFW_KEY_B, 0, 0)),
+                key.setKey(com.mojang.blaze3d.platform.InputConstants.Type.KEYBOARD.getOrCreate(com.mojang.blaze3d.platform.InputConstants.KEY_G));
+                check(key.matches(new net.minecraft.client.input.KeyEvent(com.mojang.blaze3d.platform.InputConstants.KEY_G, 0, 0))
+                        && !key.matches(new net.minecraft.client.input.KeyEvent(com.mojang.blaze3d.platform.InputConstants.KEY_B, 0, 0)),
                         "bulk binding supports another keyboard key without retaining B");
                 key.setKey(com.mojang.blaze3d.platform.InputConstants.UNKNOWN);
                 check(key.isUnbound(), "bulk binding can be unassigned");

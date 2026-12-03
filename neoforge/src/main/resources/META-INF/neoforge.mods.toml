@@ -20,7 +20,7 @@ javaVersion = "[25,)"
 [[dependencies.${mod_id}]]
 modId = "neoforge"
 type = "required"
-versionRange = "[${neoforge_version},26.3)"
+versionRange = "[${neoforge_version},26.4)"
 ordering = "NONE"
 side = "BOTH"
 
@@ -34,6 +34,6 @@ side = "BOTH"
 [[dependencies.${mod_id}]]
 modId = "architectury"
 type = "required"
-versionRange = "[${architectury_api_version},22)"
+versionRange = "[${architectury_api_version},23)"
 ordering = "AFTER"
 side = "BOTH"

@@ -3,7 +3,7 @@
 **Spend less time managing furnaces and more time playing Minecraft.**
 
 [![Version](https://img.shields.io/badge/Version-4.0.0-2374AB?style=flat-square)](https://github.com/thonyydev/FurnaceDistributor/releases)
-![Minecraft](https://img.shields.io/badge/Minecraft-26.2-62B47A?style=flat-square)
+![Minecraft](https://img.shields.io/badge/Minecraft-26.3-62B47A?style=flat-square)
 ![Loaders](https://img.shields.io/badge/Loaders-Fabric%20%7C%20NeoForge-7E64A5?style=flat-square)
 ![Java](https://img.shields.io/badge/Java-25-DB7931?style=flat-square)
 ![Languages](https://img.shields.io/badge/Languages-12-39988B?style=flat-square)
@@ -16,7 +16,7 @@
 
 It supports **Fabric** and **NeoForge**, with optional **Iron Furnaces integration on NeoForge**.
 
-> **This README documents Furnace Distributor 4.0.0 for Minecraft 26.2.** For older Minecraft versions, use the matching release or version branch.
+> **This README documents Furnace Distributor 4.0.0 for Minecraft 26.3.** For older Minecraft versions, use the matching release or version branch.
 
 ## See It in Action
 
@@ -213,23 +213,23 @@ Built-in translations are available for **12 languages**:
 
 ## Requirements
 
-The **4.0.0 release for Minecraft 26.2** requires **Java 25**.
+The **4.0.0 release for Minecraft 26.3** requires **Java 25**.
 
 | Dependency | Fabric | NeoForge |
 | --- | --- | --- |
-| Minecraft | `26.2` | `26.2` |
+| Minecraft | `26.3` | `26.3` |
 | Java | `25` | `25` |
 | Mod loader | Fabric Loader | NeoForge |
 | Architectury API | Required | Required |
 | Fabric API | Required | — |
 | Mod Menu | Optional | — |
-| Iron Furnaces | — | Optional, compatible 26.2 build |
+| Iron Furnaces | — | Optional, compatible 26.3 build |
 
 Install the dependency versions matching your Minecraft version and loader. Iron Furnaces integration is available **only on NeoForge**.
 
 ## Installation
 
-1. Install **Minecraft Java Edition 26.2** and use **Java 25**.
+1. Install **Minecraft Java Edition 26.3** and use **Java 25**.
 2. Install the matching **Fabric** or **NeoForge** loader.
 3. Install **Architectury API** for your loader, plus **Fabric API** if using Fabric.
 4. Download the corresponding Furnace Distributor JAR from [CurseForge](https://www.curseforge.com/minecraft/mc-mods/furnace-distributor) or [GitHub Releases](https://github.com/thonyydev/FurnaceDistributor/releases).
@@ -240,8 +240,8 @@ Install the dependency versions matching your Minecraft version and loader. Iron
 Example release filenames:
 
 ```text
-furnacedistributor-fabric-4.0.0+26.2.jar
-furnacedistributor-neoforge-4.0.0+26.2.jar
+furnacedistributor-fabric-4.0.0+26.3.jar
+furnacedistributor-neoforge-4.0.0+26.3.jar
 ```
 
 Install **only the JAR for your loader**. Development (`-dev`) and source (`-sources`) JARs are not intended for normal installation.
@@ -253,7 +253,7 @@ Install **JDK 25**. Configure `JAVA_HOME` if necessary. Machine-specific Java pa
 ```bash
 git clone https://github.com/thonyydev/FurnaceDistributor.git
 cd FurnaceDistributor
-git switch 26.2
+git switch 26.3
 ```
 
 **Windows (PowerShell):**

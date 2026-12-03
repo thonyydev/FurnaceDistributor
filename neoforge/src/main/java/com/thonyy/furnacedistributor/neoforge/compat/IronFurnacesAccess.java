@@ -12,7 +12,7 @@ import net.minecraft.world.Container;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.entity.BlockEntity;
 
-/** Astryxion Iron Furnaces NeoForge 26.2 / 1.0.0. No tier-specific registry checks or reflection. */
+/** Astryxion Iron Furnaces NeoForge 26.3 / 1.2.0. No tier-specific registry checks or reflection. */
 public final class IronFurnacesAccess implements FurnaceAccess {
     @Override public boolean supports(BlockEntity entity) { return entity instanceof BlockIronFurnaceTileBase; }
     @Override public Container inventory(BlockEntity entity) { return (BlockIronFurnaceTileBase) entity; }
@@ -73,7 +73,7 @@ public final class IronFurnacesAccess implements FurnaceAccess {
         int[] inputs = BlockIronFurnaceTileBase.FACTORY_INPUT;
         int[] outputs = new int[inputs.length + 1];
         outputs[0] = BlockIronFurnaceTileBase.OUTPUT;
-        // The 26.2 port's canFactorySmelt/factorySmelt/autoFactoryIO still pair input with input + 6.
+        // The 26.2 and 26.3 ports' canFactorySmelt/factorySmelt/autoFactoryIO still pair input with input + 6.
         // There is no public FACTORY_OUTPUT or pairing accessor. The offset is the input-array length.
         // Include inactive outputs: a tier/augment change must not strand already produced items.
         for (int i = 0; i < inputs.length; i++) outputs[i + 1] = inputs[i] + inputs.length;

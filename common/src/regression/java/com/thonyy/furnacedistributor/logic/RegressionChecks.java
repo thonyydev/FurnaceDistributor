@@ -47,8 +47,11 @@ public final class RegressionChecks {
         SharedConstants.tryDetectVersion();
         Bootstrap.bootStrap();
         net.minecraft.core.registries.BuiltInRegistries.DATA_COMPONENT_INITIALIZERS
-                .build(net.minecraft.data.registries.VanillaRegistries.createLookup())
+                .build(net.minecraft.data.registries.VanillaRegistries.createReloadableLookup(net.minecraft.data.registries.VanillaRegistries.createWorldLookup()))
                 .forEach(net.minecraft.core.component.DataComponentInitializers.PendingComponents::apply);
+        check(new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.COAL).has(net.minecraft.core.component.DataComponents.COOKING_FUEL)
+                        && !new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.RAW_IRON).has(net.minecraft.core.component.DataComponents.COOKING_FUEL),
+                "coal carries the cooking fuel component and raw iron does not");
         clientInputAndSelection();
         contextualTips();
         checks += com.thonyy.furnacedistributor.client.UiAnimationChecks.run();
@@ -545,7 +548,7 @@ public final class RegressionChecks {
                     && call.owner.equals("net/minecraft/client/gui/GuiGraphicsExtractor") && call.name.equals("textWithBackdrop")
                     && call.desc.equals("(Lnet/minecraft/client/gui/Font;Lnet/minecraft/network/chat/Component;IIII)V")) calls++;
         }
-        check(calls == 1, "Action Bar mixin invocation matches the actual Minecraft 26.2 bytecode");
+        check(calls == 1, "Action Bar mixin invocation matches the actual Minecraft 26.3 bytecode");
         var isResult = com.thonyy.furnacedistributor.mixin.DistributionActionBarMixin.class
                 .getDeclaredMethod("isDistributionResult", Component.class);
         isResult.setAccessible(true);
@@ -655,9 +658,9 @@ public final class RegressionChecks {
             config.collectionTipSelections = 0;
             start.invoke(null, true);
             check(!SelectionFeedback.hasTip(), "learned shortcut suppresses all future tips");
-            var key = new KeyMapping("regression.tip", InputConstants.Type.KEYSYM, 67, KeyMapping.Category.MISC);
+            var key = new KeyMapping("regression.tip", InputConstants.Type.KEYBOARD, 67, KeyMapping.Category.MISC);
             for (var binding : new InputConstants.Key[]{InputConstants.getKey("key.keyboard.c"), InputConstants.getKey("key.keyboard.g"),
-                    InputConstants.getKey("key.mouse.left"), InputConstants.Type.SCANCODE.getOrCreate(30)}) {
+                    InputConstants.getKey("key.mouse.left"), InputConstants.Type.MOUSE.getOrCreate(2)}) {
                 key.setKey(binding);
                 Component tip = SelectionFeedback.tipDescription(key);
                 var contents = (net.minecraft.network.chat.contents.TranslatableContents) tip.getContents();
