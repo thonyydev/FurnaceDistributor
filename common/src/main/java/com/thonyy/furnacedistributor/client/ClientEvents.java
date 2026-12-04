@@ -45,7 +45,7 @@ public final class ClientEvents {
         Collector.tick();
         SelectionFeedback.tick();
 
-        if (minecraft.gui.screen() != null || !minecraft.isWindowActive() || !minecraft.player.isAlive()
+        if (minecraft.screen != null || !minecraft.isWindowActive() || !minecraft.player.isAlive()
                 || minecraft.player.isSpectator()) {
             drainKeys();
             return;
@@ -53,7 +53,7 @@ public final class ClientEvents {
 
         if (consumeClicks(KeyBindings.SETTINGS_KEY)) {
             drainKeys();
-            minecraft.gui.setScreen(new DistributorSettingsScreen());
+            minecraft.setScreen(new DistributorSettingsScreen());
             return;
         }
 
@@ -67,7 +67,7 @@ public final class ClientEvents {
         if (consumeClicks(KeyBindings.BULK_KEY)) {
             drainKeys();
             // B is also vanilla's debug hitbox shortcut when its debug modifier (normally F3) is held.
-            if (!minecraft.options.keyDebugModifier.isDown()) DistributorMenuScreen.open(minecraft);
+            if (!debugModifierDown(minecraft)) DistributorMenuScreen.open(minecraft);
             return;
         }
 
@@ -97,6 +97,12 @@ public final class ClientEvents {
         if (consumeClicks(KeyBindings.COLLECT_KEY)) {
             Collector.handleCollection();
         }
+    }
+
+    /** F3 + B is vanilla's hitbox toggle; B must not also open the menu then. */
+    private static boolean debugModifierDown(Minecraft minecraft) {
+        return com.mojang.blaze3d.platform.InputConstants.isKeyDown(minecraft.getWindow().getWindow(),
+                com.mojang.blaze3d.platform.InputConstants.KEY_F3);
     }
 
     private static void drainKeys() {

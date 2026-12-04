@@ -1,7 +1,0 @@
-modLoader="javafml"
-loaderVersion="[4,)"
-license="MIT"
-[[mods]]
-modId="furnacedistributor_tests"
-version="1.0.0"
-displayName="Furnace Distributor integration tests"

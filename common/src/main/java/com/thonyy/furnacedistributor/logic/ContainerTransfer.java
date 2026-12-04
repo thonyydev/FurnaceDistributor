@@ -12,9 +12,9 @@ public final class ContainerTransfer {
         int size = container.getContainerSize();
         for (int slot = 0; slot < size && !remaining.isEmpty(); slot++) {
             ItemStack existing = container.getItem(slot);
-            if (existing.isEmpty() || !ItemStack.isSameItemSameComponents(existing, remaining)
+            if (existing.isEmpty() || !ItemStack.isSameItemSameTags(existing, remaining)
                     || !container.canPlaceItem(slot, remaining)) continue;
-            int limit = Math.min(existing.getMaxStackSize(), container.getMaxStackSize(existing));
+            int limit = Math.min(existing.getMaxStackSize(), container.getMaxStackSize());
             int moved = Math.min(remaining.getCount(), limit - existing.getCount());
             if (moved <= 0) continue;
             container.setItem(slot, existing.copyWithCount(existing.getCount() + moved));
@@ -23,7 +23,7 @@ public final class ContainerTransfer {
         for (int slot = 0; slot < size && !remaining.isEmpty(); slot++) {
             if (!container.getItem(slot).isEmpty() || !container.canPlaceItem(slot, remaining)) continue;
             int moved = Math.min(remaining.getCount(),
-                    Math.min(remaining.getMaxStackSize(), container.getMaxStackSize(remaining)));
+                    Math.min(remaining.getMaxStackSize(), container.getMaxStackSize()));
             if (moved <= 0) continue;
             container.setItem(slot, remaining.copyWithCount(moved));
             remaining.shrink(moved);

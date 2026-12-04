@@ -5,7 +5,6 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.component.DataComponents;
 import net.minecraft.locale.Language;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.contents.TranslatableContents;
@@ -29,7 +28,7 @@ public final class BulkUiChecks {
         Minecraft mc = (Minecraft) unsafe.allocateInstance(Minecraft.class);
         set(Minecraft.class, mc, "font", UiAnimationChecks.FONT);
         LocalPlayer player = (LocalPlayer) unsafe.allocateInstance(LocalPlayer.class);
-        var inventory = new Inventory(player, new net.minecraft.world.entity.EntityEquipment());
+        var inventory = new Inventory(player);
         set(net.minecraft.world.entity.player.Player.class, player, "inventory", inventory);
         mc.player = player;
         Minecraft original = Minecraft.getInstance();
@@ -52,14 +51,17 @@ public final class BulkUiChecks {
                     for (int[] size : new int[][]{{320, 240}, {360, 240}, {854, 480}}) {
                         var screen = constructor.newInstance(mc, BlockPos.ZERO, BlockPos.ZERO, 32);
                         screen.width = size[0]; screen.height = size[1];
+                        // 1.20.1 assigns these in Screen.init(Minecraft, int, int), which also starts narration.
+                        set(net.minecraft.client.gui.screens.Screen.class, screen, "minecraft", mc);
+                        set(net.minecraft.client.gui.screens.Screen.class, screen, "font", UiAnimationChecks.FONT);
                         screen.init();
                         int left = (int) get(screen, "left"), top = (int) get(screen, "top");
                         int width = (int) get(screen, "panelWidth"), height = (int) get(screen, "panelHeight");
                         check(left >= 0 && top >= 0 && left + width <= size[0] && top + height <= size[1], "localized panel fits GUI: " + path.getFileName());
                         for (var child : screen.children()) {
                             var button = (Button) child;
-                            check(button.getX() >= left && button.getRight() <= left + width
-                                    && button.getY() >= top && button.getBottom() <= top + height, "all localized controls inside panel");
+                            check(button.getX() >= left && (button.getX() + button.getWidth()) <= left + width
+                                    && button.getY() >= top && (button.getY() + button.getHeight()) <= top + height, "all localized controls inside panel");
                         }
                         check(!screen.isPauseScreen(), "inventory view keeps the server running");
                     }
@@ -68,19 +70,22 @@ public final class BulkUiChecks {
             inventory.setItem(0, new ItemStack(Items.RAW_IRON, 64));
             inventory.setItem(9, new ItemStack(Items.RAW_IRON, 32));
             ItemStack named = new ItemStack(Items.RAW_IRON, 8);
-            named.set(DataComponents.CUSTOM_NAME, Component.literal("separate"));
+            named.setHoverName(Component.literal("separate"));
             inventory.setItem(1, named);
             var screen = constructor.newInstance(mc, BlockPos.ZERO, BlockPos.ZERO, 32);
-            screen.width = 320; screen.height = 240; screen.init();
+            screen.width = 320; screen.height = 240;
+            set(net.minecraft.client.gui.screens.Screen.class, screen, "minecraft", mc);
+            set(net.minecraft.client.gui.screens.Screen.class, screen, "font", UiAnimationChecks.FONT);
+            screen.init();
             Button[] slots = (Button[]) get(screen, "slots");
             Button confirm = (Button) get(screen, "confirm");
             check(!confirm.active && !slots[35].active, "empty selection cannot submit; empty slots disabled");
-            slots[0].onPress(null);
+            slots[0].onPress();
             check((long) get(screen, "selected") == 1 && confirm.active, "real slot callback selects and enables confirmation");
-            slots[0].onPress(null);
+            slots[0].onPress();
             check((long) get(screen, "selected") == 0 && !confirm.active, "real slot callback deselects");
-            slots[0].onPress(null);
-            ((Button) get(screen, "matching")).onPress(null);
+            slots[0].onPress();
+            ((Button) get(screen, "matching")).onPress();
             check((long) get(screen, "selected") == (1 | (1L << 9)), "matching callback includes only equivalent components");
             var summary = (TranslatableContents) ((Component) get(screen, "summary")).getContents();
             check(java.util.Arrays.equals(summary.getArgs(), new Object[]{96L, 2, 32}), "selected item/stack/furnace totals are exact");
@@ -97,9 +102,9 @@ public final class BulkUiChecks {
             check(KeyBindings.BULK_KEY.getDefaultKey().getValue() == com.mojang.blaze3d.platform.InputConstants.KEY_B, "bulk default key is B");
             var key = KeyBindings.BULK_KEY;
             try {
-                key.setKey(com.mojang.blaze3d.platform.InputConstants.Type.KEYBOARD.getOrCreate(com.mojang.blaze3d.platform.InputConstants.KEY_G));
-                check(key.matches(new net.minecraft.client.input.KeyEvent(com.mojang.blaze3d.platform.InputConstants.KEY_G, 0, 0))
-                        && !key.matches(new net.minecraft.client.input.KeyEvent(com.mojang.blaze3d.platform.InputConstants.KEY_B, 0, 0)),
+                key.setKey(com.mojang.blaze3d.platform.InputConstants.Type.KEYSYM.getOrCreate(com.mojang.blaze3d.platform.InputConstants.KEY_G));
+                check(key.matches(com.mojang.blaze3d.platform.InputConstants.KEY_G, 0)
+                        && !key.matches(com.mojang.blaze3d.platform.InputConstants.KEY_B, 0),
                         "bulk binding supports another keyboard key without retaining B");
                 key.setKey(com.mojang.blaze3d.platform.InputConstants.UNKNOWN);
                 check(key.isUnbound(), "bulk binding can be unassigned");

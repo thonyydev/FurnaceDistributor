@@ -7,11 +7,11 @@ import com.thonyy.furnacedistributor.furnace.FurnaceRecipes;
 import com.thonyy.furnacedistributor.furnace.FurnaceTarget;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.block.entity.AbstractFurnaceBlockEntity;
 
 import java.util.List;
 import java.util.function.IntFunction;
@@ -51,8 +51,8 @@ public final class DistributionManager {
     }
 
     public static void distributeBulk(ServerPlayer player, BlockPos pos1, BlockPos pos2, long selected,
-                                       net.minecraft.resources.Identifier dimension) {
-        if (!player.level().dimension().identifier().equals(dimension)) {
+                                       net.minecraft.resources.ResourceLocation dimension) {
+        if (!player.level().dimension().location().equals(dimension)) {
             OperationGuard.error(player, "no_saved_area");
             return;
         }
@@ -72,7 +72,7 @@ public final class DistributionManager {
             return;
         }
         // Inventory contents are read only here, after the complete area's access checks.
-        var inventory = player.getInventory().getNonEquipmentItems();
+        var inventory = player.getInventory().items;
         var groups = InventorySelection.groups(selected, inventory::get);
         if (groups.isEmpty()) {
             OperationGuard.error(player, "bulk_empty");
@@ -84,11 +84,11 @@ public final class DistributionManager {
         int distributed = 0;
         boolean insufficient = false;
         for (var group : groups) {
-            ItemStack prototype = inventory.get(group.getFirst()).copy();
+            ItemStack prototype = inventory.get(group.get(0)).copy();
             int available = 0;
             for (int slot : group) {
                 ItemStack source = inventory.get(slot);
-                if (ItemStack.isSameItemSameComponents(prototype, source)) {
+                if (ItemStack.isSameItemSameTags(prototype, source)) {
                     available = (int) Math.min(Integer.MAX_VALUE, (long) available + source.getCount());
                 }
             }
@@ -129,8 +129,8 @@ public final class DistributionManager {
 
     /** Fills the area from the linked chest: every item group the furnaces accept, balanced like bulk distribution. */
     public static void supplyFromContainer(ServerPlayer player, BlockPos pos1, BlockPos pos2, BlockPos chestPos,
-                                           net.minecraft.resources.Identifier dimension) {
-        if (!player.level().dimension().identifier().equals(dimension)) {
+                                           net.minecraft.resources.ResourceLocation dimension) {
+        if (!player.level().dimension().location().equals(dimension)) {
             OperationGuard.error(player, "no_saved_area");
             return;
         }
@@ -151,7 +151,7 @@ public final class DistributionManager {
             if (stacks[slot].isEmpty()) continue;
             java.util.List<Integer> match = null;
             for (var group : groups) {
-                if (ItemStack.isSameItemSameComponents(stacks[group.getFirst()], stacks[slot])) {
+                if (ItemStack.isSameItemSameTags(stacks[group.get(0)], stacks[slot])) {
                     match = group;
                     break;
                 }
@@ -169,7 +169,7 @@ public final class DistributionManager {
         int distributed = 0;
         boolean insufficient = false;
         for (var group : groups) {
-            ItemStack prototype = stacks[group.getFirst()].copy();
+            ItemStack prototype = stacks[group.get(0)].copy();
             int available = 0;
             for (int slot : group) available = (int) Math.min(Integer.MAX_VALUE, (long) available + stacks[slot].getCount());
             Plan plan = plan(player, furnaces, prototype);
@@ -203,13 +203,13 @@ public final class DistributionManager {
 
     private static Plan plan(ServerPlayer player, List<FurnaceTarget> furnaces, ItemStack heldItem) {
         // Preserve the established preference for fuel when an item is both fuel and input.
-        boolean fuel = heldItem.has(DataComponents.COOKING_FUEL);
+        boolean fuel = AbstractFurnaceBlockEntity.isFuel(heldItem);
         int[] capacities = new int[furnaces.size()];
         FurnaceTransfer.Inputs[] inputs = new FurnaceTransfer.Inputs[furnaces.size()];
         int eligible = 0;
         int incompatible = 0;
         int noSpace = 0;
-        FurnaceRecipes recipes = new FurnaceRecipes(player.level(), heldItem);
+        FurnaceRecipes recipes = new FurnaceRecipes(player.serverLevel(), heldItem);
         for (int i = 0; i < furnaces.size(); i++) {
             inputs[i] = FurnaceTransfer.inputs(furnaces.get(i), heldItem, fuel, recipes);
             capacities[i] = inputs[i].capacity();

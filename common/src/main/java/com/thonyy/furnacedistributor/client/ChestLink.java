@@ -74,7 +74,7 @@ public final class ChestLink {
         }
         FurnaceSelectionHandler.showConfirmedArea();
         ModNetworking.sendChestSupply(new ChestSupplyPacket(FurnaceSelectionHandler.getLastConfirmedFirstPos(),
-                FurnaceSelectionHandler.getLastConfirmedSecondPos(), chest, mc.level.dimension().identifier()));
+                FurnaceSelectionHandler.getLastConfirmedSecondPos(), chest, mc.level.dimension().location()));
     }
 
     /** Both halves of a double chest count as the same linked container. */

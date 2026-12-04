@@ -17,7 +17,7 @@ public interface FurnaceAccess {
     boolean canInsert(BlockEntity entity, int slot, ItemStack stack, FurnaceRecipes recipes);
     /** Container limit, optionally narrowed by the destination's own insertion contract. */
     default int insertionLimit(BlockEntity entity, int slot, ItemStack stack) {
-        return inventory(entity).getMaxStackSize(stack);
+        return inventory(entity).getMaxStackSize();
     }
     boolean canAccess(BlockEntity entity, ServerPlayer player);
     void awardExperience(BlockEntity entity, ServerPlayer player);

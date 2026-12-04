@@ -1,0 +1,115 @@
+plugins {
+    id 'com.gradleup.shadow'
+}
+
+repositories {
+    maven {
+        name = 'CurseMaven'
+        url = 'https://cursemaven.com'
+        content { includeGroup 'curse.maven' }
+    }
+}
+
+loom {
+    forge {
+        mixinConfig 'furnacedistributor.mixins.json'
+        mixinConfig 'furnacedistributor-forge.mixins.json'
+    }
+}
+
+architectury {
+    platformSetupLoomIde()
+    forge()
+}
+
+configurations {
+    common {
+        canBeResolved = true
+        canBeConsumed = false
+    }
+    compileClasspath.extendsFrom common
+    runtimeClasspath.extendsFrom common
+    developmentForge.extendsFrom common
+
+    // Files in this configuration will be bundled into your mod using the Shadow plugin.
+    // Don't use the `shadow` configuration from the plugin itself as it's meant for excluding files.
+    shadowBundle {
+        canBeResolved = true
+        canBeConsumed = false
+    }
+}
+
+// Iron Furnaces 4.1.8 for Forge 1.20.1.
+def ironFurnaces = 'curse.maven:iron-furnaces-237664:7888952'
+
+dependencies {
+    forge "net.minecraftforge:forge:$rootProject.forge_version"
+
+    // Architectury API for Forge.
+    modImplementation "dev.architectury:architectury-forge:$rootProject.architectury_api_version"
+
+    // Optional integration; never bundled and never present in common/Fabric's classpaths.
+    modCompileOnly(ironFurnaces) { transitive = false }
+    if (providers.gradleProperty('withIronFurnaces').getOrElse('false').toBoolean()) {
+        modLocalRuntime(ironFurnaces) { transitive = false }
+    }
+
+    common(project(path: ':common', configuration: 'namedElements')) { transitive = false }
+    shadowBundle project(path: ':common', configuration: 'transformProductionForge')
+}
+
+processResources {
+    def replaceProperties = [
+            version                 : project.version,
+            mod_id                  : rootProject.mod_id,
+            mod_name                : rootProject.mod_name,
+            mod_description         : rootProject.mod_description,
+            mod_authors             : rootProject.mod_authors,
+            mod_license             : rootProject.mod_license,
+            minecraft_version       : rootProject.minecraft_version,
+            forge_version           : rootProject.forge_version,
+            architectury_api_version: rootProject.architectury_api_version,
+    ]
+    inputs.properties replaceProperties
+
+    filesMatching('META-INF/mods.toml') {
+        expand replaceProperties
+    }
+}
+
+shadowJar {
+    configurations = [project.configurations.shadowBundle]
+    archiveClassifier = 'dev-shadow'
+}
+
+remapJar {
+    inputFile.set shadowJar.archiveFile
+}
+
+// Isolated test mod: never included in the production jar or normal development runs.
+if (providers.gradleProperty('integrationTests').getOrElse('false').toBoolean()) {
+    sourceSets {
+        integrationTest {
+            compileClasspath += sourceSets.main.output + sourceSets.main.compileClasspath
+            runtimeClasspath += sourceSets.main.output + sourceSets.main.runtimeClasspath
+        }
+    }
+    loom {
+        mods {
+            furnacedistributor_tests { sourceSet sourceSets.integrationTest }
+        }
+        runs {
+            integrationTest {
+                server()
+                forgeTemplate 'gameTestServer'
+                // Pick the launch.cfg section with --launchTarget forgegametestserveruserdev, not the dedicated server.
+                environment 'gameTestServer'
+                source sourceSets.integrationTest
+                runDir 'build/integration-run'
+                property 'forge.enabledGameTestNamespaces', 'furnacedistributor_tests'
+                property 'forge.enableGameTest', 'true'
+                property 'furnacedistributor.tests.expectIron', providers.gradleProperty('withIronFurnaces').getOrElse('false')
+            }
+        }
+    }
+}

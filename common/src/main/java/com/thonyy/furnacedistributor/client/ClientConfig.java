@@ -1,5 +1,6 @@
 package com.thonyy.furnacedistributor.client;
 
+import net.minecraft.util.Mth;
 import com.thonyy.furnacedistributor.config.ConfigFile;
 import dev.architectury.platform.Platform;
 
@@ -23,9 +24,9 @@ public final class ClientConfig {
     }
 
     public void validate() {
-        selectionDisplayTicks = Math.clamp(selectionDisplayTicks, 0, 1200);
-        maxPreviewItems = Math.clamp(maxPreviewItems, 1, 64);
-        collectionTipSelections = Math.clamp(collectionTipSelections, 0, 3);
+        selectionDisplayTicks = Mth.clamp(selectionDisplayTicks, 0, 1200);
+        maxPreviewItems = Mth.clamp(maxPreviewItems, 1, 64);
+        collectionTipSelections = Mth.clamp(collectionTipSelections, 0, 3);
     }
 
     public static ClientConfig get() { return instance; }

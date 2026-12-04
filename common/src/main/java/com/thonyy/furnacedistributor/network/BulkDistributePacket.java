@@ -5,18 +5,14 @@ import com.thonyy.furnacedistributor.logic.DistributionManager;
 import com.thonyy.furnacedistributor.logic.InventorySelection;
 import dev.architectury.networking.NetworkManager;
 import net.minecraft.core.BlockPos;
-import net.minecraft.network.RegistryFriendlyByteBuf;
-import net.minecraft.network.codec.StreamCodec;
-import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
-import net.minecraft.resources.Identifier;
+import net.minecraft.network.FriendlyByteBuf;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
 
 /** Intent only: dimension, area endpoints and a bounded, duplicate-free slot bitset. */
-public record BulkDistributePacket(BlockPos pos1, BlockPos pos2, long slots, Identifier dimension) implements CustomPacketPayload {
-    public static final Type<BulkDistributePacket> TYPE = new Type<>(
-            Identifier.fromNamespaceAndPath(FurnaceDistributor.MOD_ID, "bulk_distribute"));
-
-    public static final StreamCodec<RegistryFriendlyByteBuf, BulkDistributePacket> STREAM_CODEC = StreamCodec.of(
+public record BulkDistributePacket(BlockPos pos1, BlockPos pos2, long slots, ResourceLocation dimension) {
+    public static final PacketCodec<BulkDistributePacket> STREAM_CODEC = new PacketCodec<>(
+            new ResourceLocation(FurnaceDistributor.MOD_ID, "bulk_distribute"),
             (buffer, packet) -> {
                 validate(packet.slots());
                 buffer.writeBlockPos(packet.pos1());
@@ -28,7 +24,7 @@ public record BulkDistributePacket(BlockPos pos1, BlockPos pos2, long slots, Ide
                 BlockPos second = buffer.readBlockPos();
                 long slots = buffer.readLong();
                 validate(slots);
-                return new BulkDistributePacket(first, second, slots, Identifier.parse(buffer.readUtf(256)));
+                return new BulkDistributePacket(first, second, slots, new ResourceLocation(buffer.readUtf(256)));
             });
 
     private static void validate(long slots) {
@@ -36,8 +32,6 @@ public record BulkDistributePacket(BlockPos pos1, BlockPos pos2, long slots, Ide
             throw new IllegalArgumentException("Invalid bulk inventory slot bitset");
         }
     }
-
-    @Override public Type<BulkDistributePacket> type() { return TYPE; }
 
     public static void handle(BulkDistributePacket packet, NetworkManager.PacketContext context) {
         if (context.getPlayer() instanceof ServerPlayer player) {

@@ -1,5 +1,6 @@
 package com.thonyy.furnacedistributor.config;
 
+import net.minecraft.util.Mth;
 import dev.architectury.platform.Platform;
 
 public final class ServerConfig {
@@ -19,9 +20,9 @@ public final class ServerConfig {
     }
 
     public void validate() {
-        maxDistance = Math.clamp(maxDistance, 8, 128);
-        requestCooldownTicks = Math.clamp(requestCooldownTicks, 0, 100);
-        maxBulkSlots = Math.clamp(maxBulkSlots, 1, 36);
+        maxDistance = Mth.clamp(maxDistance, 8, 128);
+        requestCooldownTicks = Mth.clamp(requestCooldownTicks, 0, 100);
+        maxBulkSlots = Mth.clamp(maxBulkSlots, 1, 36);
     }
 
     public static ServerConfig get() { return instance; }
