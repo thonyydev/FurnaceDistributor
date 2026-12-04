@@ -32,7 +32,7 @@ public class VanillaGameTests {
         ServerPlayer player = helper.makeMockServerPlayerInLevel();
         BlockPos pos = helper.absolutePos(FIRST);
         player.setPos(pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5);
-        player.getInventory().getNonEquipmentItems().set(0, stack);
+        player.getInventory().items.set(0, stack);
         player.getInventory().setSelectedSlot(0);
         return player;
     }
@@ -95,11 +95,11 @@ public class VanillaGameTests {
         distribute(helper, player, 3);
         helper.assertTrue(a.getItem(0).getCount() == 32 && b.getItem(0).getCount() == 32 && c.getItem(0).isEmpty(), "blast recipe");
         a.clearContent(); b.clearContent();
-        player.getInventory().getNonEquipmentItems().set(0, new ItemStack(Items.BEEF, 64));
+        player.getInventory().items.set(0, new ItemStack(Items.BEEF, 64));
         distribute(helper, player, 3);
         helper.assertTrue(a.getItem(0).getCount() == 32 && c.getItem(0).getCount() == 32 && b.getItem(0).isEmpty(), "smoking recipe");
         a.clearContent(); c.clearContent();
-        player.getInventory().getNonEquipmentItems().set(0, new ItemStack(Items.DIAMOND, 64));
+        player.getInventory().items.set(0, new ItemStack(Items.DIAMOND, 64));
         distribute(helper, player, 3);
         helper.assertTrue(a.isEmpty() && b.isEmpty() && c.isEmpty() && player.getMainHandItem().getCount() == 64, "invalid recipe");
         helper.succeed();
@@ -119,13 +119,13 @@ public class VanillaGameTests {
         ItemStack named = new ItemStack(Items.COBBLESTONE, 8);
         named.set(DataComponents.CUSTOM_NAME, Component.literal("preserved"));
         a.clearContent(); b.clearContent();
-        player.getInventory().getNonEquipmentItems().set(0, named);
+        player.getInventory().items.set(0, named);
         distribute(helper, player, 3);
         helper.assertTrue(a.getItem(0).getCount() == 4 && b.getItem(0).getCount() == 4
                 && a.getItem(0).has(DataComponents.CUSTOM_NAME), "component copies");
         a.getItem(0).shrink(1);
         helper.assertTrue(b.getItem(0).getCount() == 4, "independent mutable stacks");
-        player.getInventory().getNonEquipmentItems().set(0, new ItemStack(Items.COAL, 12));
+        player.getInventory().items.set(0, new ItemStack(Items.COAL, 12));
         distribute(helper, player, 3);
         helper.assertTrue(a.getItem(1).getCount() == 4 && b.getItem(1).getCount() == 4 && c.getItem(1).getCount() == 4, "fuel priority");
         helper.succeed();
@@ -140,18 +140,18 @@ public class VanillaGameTests {
         furnace.setRecipeUsed(recipe);
         furnace.setItem(2, new ItemStack(Items.IRON_INGOT, 10));
         ServerPlayer player = player(helper, ItemStack.EMPTY);
-        for (int i = 0; i < player.getInventory().getNonEquipmentItems().size(); i++) player.getInventory().getNonEquipmentItems().set(i, new ItemStack(Items.STONE, 64));
+        for (int i = 0; i < player.getInventory().items.size(); i++) player.getInventory().items.set(i, new ItemStack(Items.STONE, 64));
         collect(helper, player, 1);
         helper.assertTrue(furnace.getItem(2).getCount() == 10 && helper.getEntities(net.minecraft.world.entity.EntityTypes.EXPERIENCE_ORB, FIRST, 8).isEmpty(), "full: no loss or XP");
-        player.getInventory().getNonEquipmentItems().set(1, new ItemStack(Items.IRON_INGOT, 60));
+        player.getInventory().items.set(1, new ItemStack(Items.IRON_INGOT, 60));
         collect(helper, player, 1);
-        helper.assertTrue(furnace.getItem(2).getCount() == 6 && player.getInventory().getNonEquipmentItems().get(1).getCount() == 64, "partial output");
+        helper.assertTrue(furnace.getItem(2).getCount() == 6 && player.getInventory().items.get(1).getCount() == 64, "partial output");
         helper.assertTrue(!helper.getEntities(net.minecraft.world.entity.EntityTypes.EXPERIENCE_ORB, FIRST, 8).isEmpty(), "vanilla XP delivered");
         int experience = experience(helper);
-        player.getInventory().getNonEquipmentItems().set(1, ItemStack.EMPTY);
+        player.getInventory().items.set(1, ItemStack.EMPTY);
         collect(helper, player, 1);
         collect(helper, player, 1);
-        helper.assertTrue(furnace.getItem(2).isEmpty() && player.getInventory().getNonEquipmentItems().get(1).getCount() == 6
+        helper.assertTrue(furnace.getItem(2).isEmpty() && player.getInventory().items.get(1).getCount() == 6
                 && experience(helper) == experience, "repeat: no item or XP duplication");
         helper.succeed();
     }
@@ -172,7 +172,7 @@ public class VanillaGameTests {
             collect(helper, player, 1);
             helper.assertTrue(furnace.getItem(2).isEmpty() && player.getMainHandItem().getCount() == 3, "collection accepted with cooldown disabled");
             ServerConfig.get().requestCooldownTicks = 5;
-            player.getInventory().getNonEquipmentItems().set(0, new ItemStack(Items.COBBLESTONE, 8));
+            player.getInventory().items.set(0, new ItemStack(Items.COBBLESTONE, 8));
             distribute(helper, player, 1);
             helper.assertTrue(furnace.getItem(0).getCount() == 16 && player.getMainHandItem().getCount() == 8,
                     "collection prevents distribution in the same tick");
@@ -255,7 +255,7 @@ public class VanillaGameTests {
             first.setRecipeUsed(recipe);
             collect(helper, player, 2);
             helper.assertTrue(first.getItem(2).getCount() == 10 && second.getItem(2).getCount() == 5
-                    && player.getInventory().getNonEquipmentItems().stream().noneMatch(stack -> stack.is(Items.IRON_INGOT))
+                    && player.getInventory().items.stream().noneMatch(stack -> stack.is(Items.IRON_INGOT))
                     && player.getMainHandItem().getCount() == 16
                     && helper.getEntities(net.minecraft.world.entity.EntityTypes.EXPERIENCE_ORB, FIRST, 8).isEmpty(),
                     "second lock rejects all collection and XP before any extraction");
@@ -274,7 +274,7 @@ public class VanillaGameTests {
         distribute(helper, player, 3);
         Component result = lastFeedback(player);
         var quantities = (net.minecraft.network.chat.contents.TranslatableContents) result.getContents();
-        var reasons = (net.minecraft.network.chat.contents.TranslatableContents) result.getSiblings().getLast().getContents();
+        var reasons = (net.minecraft.network.chat.contents.TranslatableContents) com.google.common.collect.Iterables.getLast(result.getSiblings()).getContents();
         helper.assertTrue(quantities.getKey().equals("message.furnacedistributor.distributed_items")
                 && java.util.Arrays.equals(quantities.getArgs(), new Object[]{16, 1, 3})
                 && reasons.getKey().equals("message.furnacedistributor.skipped_mixed")
@@ -283,10 +283,10 @@ public class VanillaGameTests {
         helper.assertTrue(available.getItem(0).getCount() == 16 && incompatible.isEmpty()
                 && full.getItem(0).getCount() == 64 && player.getMainHandItem().isEmpty(),
                 "ignored feedback does not change inventory transfers");
-        player.getInventory().getNonEquipmentItems().set(0, new ItemStack(Items.DIAMOND, 16));
+        player.getInventory().items.set(0, new ItemStack(Items.DIAMOND, 16));
         distribute(helper, player, 3);
         result = lastFeedback(player);
-        reasons = (net.minecraft.network.chat.contents.TranslatableContents) result.getSiblings().getLast().getContents();
+        reasons = (net.minecraft.network.chat.contents.TranslatableContents) com.google.common.collect.Iterables.getLast(result.getSiblings()).getContents();
         helper.assertTrue(quantities(result).getKey().equals("message.furnacedistributor.distributed_none")
                 && reasons.getKey().equals("message.furnacedistributor.skipped_item")
                 && java.util.Arrays.equals(reasons.getArgs(), new Object[]{3})
@@ -308,19 +308,19 @@ public class VanillaGameTests {
         Component result = lastFeedback(player);
         helper.assertTrue(java.util.Arrays.equals(quantities(result).getArgs(), new Object[]{64, 4, 64}),
                 "64 coal distributed to four of 64 real furnaces");
-        var skipped = quantities(result.getSiblings().getLast());
+        var skipped = quantities(com.google.common.collect.Iterables.getLast(result.getSiblings()));
         helper.assertTrue(skipped.getKey().equals("message.furnacedistributor.skipped_space")
                 && java.util.Arrays.equals(skipped.getArgs(), new Object[]{60}), "60 full fuel slots reported without zero categories");
         for (int i = 0; i < 64; i++) helper.assertTrue(furnaces.get(i).getItem(1).getCount() == (i < 4 ? 16 : 64),
                 "exact real fuel transfer at furnace " + i);
         helper.assertTrue(player.getMainHandItem().isEmpty(), "all 64 held coal transferred with no loss");
-        player.getInventory().getNonEquipmentItems().set(0, new ItemStack(Items.COAL, 64));
+        player.getInventory().items.set(0, new ItemStack(Items.COAL, 64));
         for (var furnace : furnaces) furnace.setItem(1, new ItemStack(Items.COAL, 64));
         DistributionManager.distribute(player, helper.absolutePos(FIRST), helper.absolutePos(FIRST.offset(3, 3, 3)));
         result = lastFeedback(player);
         helper.assertTrue(quantities(result).getKey().equals("message.furnacedistributor.distributed_none")
                 && java.util.Arrays.equals(quantities(result).getArgs(), new Object[]{64})
-                && java.util.Arrays.equals(quantities(result.getSiblings().getLast()).getArgs(), new Object[]{64})
+                && java.util.Arrays.equals(quantities(com.google.common.collect.Iterables.getLast(result.getSiblings())).getArgs(), new Object[]{64})
                 && player.getMainHandItem().getCount() == 64, "all full: zero moved, exact exclusion count, held items intact");
         helper.succeed();
     }
@@ -332,7 +332,7 @@ public class VanillaGameTests {
         helper.assertTrue(java.util.Arrays.equals(quantities(lastFeedback(player)).getArgs(), new Object[]{64, 8, 8})
                 && lastFeedback(player).getSiblings().isEmpty(), "all accepted: 8/8 without zero skipped");
         for (int i = 0; i < 8; i++) furnace(helper, i, Blocks.FURNACE).clearContent();
-        player.getInventory().getNonEquipmentItems().set(0, new ItemStack(Items.COBBLESTONE, 2));
+        player.getInventory().items.set(0, new ItemStack(Items.COBBLESTONE, 2));
         distribute(helper, player, 8);
         helper.assertTrue(quantities(lastFeedback(player)).getKey().equals("message.furnacedistributor.not_enough_items")
                 && player.getMainHandItem().getCount() == 2, "disallowed partial allocation remains a refusal");

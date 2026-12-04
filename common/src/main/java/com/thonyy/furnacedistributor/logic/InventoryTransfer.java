@@ -13,7 +13,7 @@ final class InventoryTransfer {
         int originalCount = remaining.getCount();
 
         // Completa pilhas existentes antes de ocupar novos slots.
-        for (ItemStack target : inventory.getNonEquipmentItems()) {
+        for (ItemStack target : inventory.items) {
             merge(inventory, target, remaining);
         }
 
@@ -21,8 +21,8 @@ final class InventoryTransfer {
         merge(inventory, inventory.getItem(Inventory.SLOT_OFFHAND), remaining);
 
         // Apenas inventário principal e hotbar; nunca ocupa slots de armadura.
-        for (int slot = 0; slot < inventory.getNonEquipmentItems().size() && !remaining.isEmpty(); slot++) {
-            if (!inventory.getNonEquipmentItems().get(slot).isEmpty()) {
+        for (int slot = 0; slot < inventory.items.size() && !remaining.isEmpty(); slot++) {
+            if (!inventory.items.get(slot).isEmpty()) {
                 continue;
             }
 
@@ -37,7 +37,7 @@ final class InventoryTransfer {
 
             ItemStack inserted = remaining.copy();
             inserted.setCount(moved);
-            inventory.getNonEquipmentItems().set(slot, inserted);
+            inventory.items.set(slot, inserted);
             remaining.shrink(moved);
         }
 
@@ -48,7 +48,7 @@ final class InventoryTransfer {
 
     private static void merge(Inventory inventory, ItemStack target, ItemStack remaining) {
         if (remaining.isEmpty() || target.isEmpty() || !target.isStackable()
-                || !ItemStack.isSameItemSameComponents(target, remaining)) {
+                || !ItemStack.isSameItemSameTags(target, remaining)) {
             return;
         }
 

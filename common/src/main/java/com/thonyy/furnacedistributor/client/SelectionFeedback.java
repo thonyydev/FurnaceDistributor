@@ -15,7 +15,7 @@ public final class SelectionFeedback {
         clear();
         Minecraft minecraft = Minecraft.getInstance();
         // The HUD already describes selection states; avoid a second copy in the action bar.
-        if (minecraft.player != null && (!ClientConfig.get().showSelectionHud || minecraft.gui.hud.isHidden())) {
+        if (minecraft.player != null && (!ClientConfig.get().showSelectionHud || minecraft.options.hideGui)) {
             PlayerFeedback.actionBar(minecraft.player, message);
         }
     }
@@ -35,8 +35,8 @@ public final class SelectionFeedback {
 
     public static void manualAreaConfirmed() {
         Minecraft mc = Minecraft.getInstance();
-        startTip(mc.player != null && mc.level != null && mc.gui.screen() == null
-                && !mc.gui.hud.isHidden() && !KeyBindings.COLLECT_KEY.isUnbound());
+        startTip(mc.player != null && mc.level != null && mc.screen == null
+                && !mc.options.hideGui && !KeyBindings.COLLECT_KEY.isUnbound());
     }
 
     private static void startTip(boolean visibleHud) {
@@ -74,8 +74,8 @@ public final class SelectionFeedback {
         if (confirmationTicks > 0) confirmationTicks--;
         if (!hasTip()) return;
         Minecraft mc = Minecraft.getInstance();
-        boolean valid = mc.player != null && mc.level != null && mc.gui.screen() == null
-                && !mc.gui.hud.isHidden() && mc.isWindowActive() && mc.player.isAlive() && !mc.player.isSpectator()
+        boolean valid = mc.player != null && mc.level != null && mc.screen == null
+                && !mc.options.hideGui && mc.isWindowActive() && mc.player.isAlive() && !mc.player.isSpectator()
                 && ClientConfig.get().showSelectionHud && ClientConfig.get().showContextualTips
                 && !KeyBindings.COLLECT_KEY.isUnbound() && FurnaceSelectionHandler.hasConfirmedArea()
                 && !FurnaceSelectionHandler.isInSelectionMode() && !Collector.isInCollectionMode();

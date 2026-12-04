@@ -1,5 +1,6 @@
 package com.thonyy.furnacedistributor.client;
 
+import net.minecraft.util.Mth;
 import com.thonyy.furnacedistributor.config.ConfigFile;
 import com.thonyy.furnacedistributor.feedback.PlayerFeedback;
 import com.thonyy.furnacedistributor.logic.AreaBounds;
@@ -90,11 +91,11 @@ public final class SavedAreas {
                     seen.add(key);
                     return false;
                 });
-                while (scope.areas.size() > MAX_AREAS) scope.areas.removeLast();
-                for (Area area : scope.areas) area.furnaces = Math.clamp(area.furnaces, 0, AreaBounds.MAX_FURNACES);
+                while (scope.areas.size() > MAX_AREAS) scope.areas.remove(scope.areas.size() - 1);
+                for (Area area : scope.areas) area.furnaces = Mth.clamp(area.furnaces, 0, AreaBounds.MAX_FURNACES);
                 if (scope.current != null && !scope.current.valid()) scope.current = null;
                 if (scope.current != null) {
-                    scope.current.furnaces = Math.clamp(scope.current.furnaces, 0, AreaBounds.MAX_FURNACES);
+                    scope.current.furnaces = Mth.clamp(scope.current.furnaces, 0, AreaBounds.MAX_FURNACES);
                     if (scope.current.name != null) scope.current.name = cleanName(scope.current.name);
                 }
             }
@@ -125,7 +126,7 @@ public final class SavedAreas {
             var current = mc.getCurrentServer();
             world = "server:" + (current == null || current.ip == null ? "unknown" : current.ip.toLowerCase(Locale.ROOT));
         }
-        return world + "|" + mc.level.dimension().identifier();
+        return world + "|" + mc.level.dimension().location();
     }
 
     /** Switches to another world/dimension: the current area becomes that scope's stored one. */

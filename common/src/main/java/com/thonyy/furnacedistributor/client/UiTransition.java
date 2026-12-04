@@ -27,7 +27,7 @@ final class UiTransition {
 
     float value(long now) {
         if (duration == 0) return target;
-        float t = Math.clamp((float) (now - started) / duration, 0, 1);
+        float t = Mth.clamp((float) (now - started) / duration, 0, 1);
         float remaining = 2 - 2 * t;
         float eased = easeOut ? 1 - (1 - t) * (1 - t) * (1 - t)
                 : t < 0.5f ? 4 * t * t * t : 1 - remaining * remaining * remaining / 2;

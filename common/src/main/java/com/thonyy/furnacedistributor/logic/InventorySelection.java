@@ -20,7 +20,7 @@ public final class InventorySelection {
         ItemStack stack = inventory.apply(anchor);
         if (stack.isEmpty()) return selected;
         for (int slot = 0; slot < SLOTS; slot++) {
-            if (ItemStack.isSameItemSameComponents(stack, inventory.apply(slot))) selected |= 1L << slot;
+            if (ItemStack.isSameItemSameTags(stack, inventory.apply(slot))) selected |= 1L << slot;
         }
         return selected;
     }
@@ -32,7 +32,7 @@ public final class InventorySelection {
             if ((selected & (1L << slot)) == 0 || inventory.apply(slot).isEmpty()) continue;
             List<Integer> match = null;
             for (var group : groups) {
-                if (ItemStack.isSameItemSameComponents(inventory.apply(group.getFirst()), inventory.apply(slot))) {
+                if (ItemStack.isSameItemSameTags(inventory.apply(group.get(0)), inventory.apply(slot))) {
                     match = group;
                     break;
                 }

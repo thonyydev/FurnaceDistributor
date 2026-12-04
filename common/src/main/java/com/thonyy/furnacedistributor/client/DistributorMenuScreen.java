@@ -22,7 +22,7 @@ public final class DistributorMenuScreen extends Screen {
 
     public static void open(Minecraft mc) {
         if (mc.level == null || mc.player == null) return;
-        mc.gui.setScreen(new DistributorMenuScreen(mc.level));
+        mc.setScreen(new DistributorMenuScreen(mc.level));
     }
 
     private DistributorMenuScreen(ClientLevel level) {
@@ -75,7 +75,7 @@ public final class DistributorMenuScreen extends Screen {
                 button -> SavedAreasScreen.open(minecraft, this)).bounds(left + 8, y, inner, 20).build());
         y += ROW;
         addRenderableWidget(Button.builder(Component.translatable("menu.furnacedistributor.settings"),
-                button -> minecraft.gui.setScreen(new DistributorSettingsScreen(this))).bounds(left + 8, y, inner, 20).build());
+                button -> minecraft.setScreen(new DistributorSettingsScreen(this))).bounds(left + 8, y, inner, 20).build());
         y += ROW;
         addRenderableWidget(Button.builder(Component.translatable("gui.done"), button -> onClose())
                 .bounds(width / 2 - 50, y, 100, 20).build());
@@ -87,7 +87,7 @@ public final class DistributorMenuScreen extends Screen {
 
     /** Closes the menu first, so the action's own screen or action-bar feedback is what the player sees. */
     private void run(Runnable action) {
-        minecraft.gui.setScreen(null);
+        minecraft.setScreen(null);
         action.run();
     }
 

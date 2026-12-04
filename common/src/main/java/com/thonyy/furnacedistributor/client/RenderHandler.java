@@ -33,7 +33,7 @@ public final class RenderHandler {
     public static void extract(Camera camera, LevelRenderState levelState, Frustum frustum) {
         Minecraft mc = Minecraft.getInstance();
         FRAMES.remove(levelState);
-        if (mc.level == null || mc.player == null || mc.gui.hud.isHidden() || mc.gui.screen() != null
+        if (mc.level == null || mc.player == null || mc.options.hideGui || mc.screen != null
                 || !mc.player.isAlive() || mc.player.isSpectator()) return;
         if (FurnaceSelectionHandler.getFirstPos() == null && Collector.getFirstCollectPos() == null) return;
         List<Outline> outlines = new ArrayList<>();

@@ -144,7 +144,7 @@ public final class SelectionHud {
             panelWidth.snap(contentWidth);
             panelHeight.snap(contentHeight);
         }
-        int color = heldRows.getFirst().color | 0xFF000000;
+        int color = heldRows.get(0).color | 0xFF000000;
         int accent = ARGB.linearLerp(accentBlend.value(now), fromAccent, targetAccent);
         if (color != targetAccent) {
             fromAccent = firstFrame ? color : accent;
@@ -197,7 +197,7 @@ public final class SelectionHud {
 
     private static boolean canShow(Minecraft mc) {
         return ClientConfig.get().showSelectionHud && mc.player != null && mc.level != null
-                && !mc.gui.hud.isHidden() && mc.gui.screen() == null && mc.isWindowActive()
+                && !mc.options.hideGui && mc.screen == null && mc.isWindowActive()
                 && !mc.isPaused() && mc.player.isAlive() && !mc.player.isSpectator();
     }
 

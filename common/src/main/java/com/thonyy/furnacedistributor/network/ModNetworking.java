@@ -1,65 +1,61 @@
 package com.thonyy.furnacedistributor.network;
 
 import dev.architectury.networking.NetworkManager;
+import io.netty.buffer.Unpooled;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.network.FriendlyByteBuf;
+
+import java.util.function.BiConsumer;
 
 public final class ModNetworking {
 
     public static void register() {
-        NetworkManager.registerReceiver(NetworkManager.Side.C2S, BulkDistributePacket.TYPE,
-                BulkDistributePacket.STREAM_CODEC, (packet, context) -> context.queue(() ->
-                        BulkDistributePacket.handle(packet, context)));
-        NetworkManager.registerReceiver(
-                NetworkManager.Side.C2S,
-                DistributePacket.TYPE,
-                DistributePacket.STREAM_CODEC,
-                (packet, context) -> context.queue(() ->
-                        DistributePacket.handle(packet, context)
-                )
-        );
+        receive(BulkDistributePacket.STREAM_CODEC, BulkDistributePacket::handle);
+        receive(DistributePacket.STREAM_CODEC, DistributePacket::handle);
+        receive(ChestCollectPacket.STREAM_CODEC, ChestCollectPacket::handle);
+        receive(ChestSupplyPacket.STREAM_CODEC, ChestSupplyPacket::handle);
+        receive(CollectPacket.STREAM_CODEC, CollectPacket::handle);
+    }
 
-        NetworkManager.registerReceiver(NetworkManager.Side.C2S, ChestCollectPacket.TYPE,
-                ChestCollectPacket.STREAM_CODEC, (packet, context) -> context.queue(() ->
-                        ChestCollectPacket.handle(packet, context)));
+    /** Decodes on the network thread, then handles on the server thread. */
+    private static <T> void receive(PacketCodec<T> codec, BiConsumer<T, NetworkManager.PacketContext> handler) {
+        NetworkManager.registerReceiver(NetworkManager.Side.C2S, codec.id(), (buffer, context) -> {
+            T packet = codec.decode(buffer);
+            context.queue(() -> handler.accept(packet, context));
+        });
+    }
 
-        NetworkManager.registerReceiver(NetworkManager.Side.C2S, ChestSupplyPacket.TYPE,
-                ChestSupplyPacket.STREAM_CODEC, (packet, context) -> context.queue(() ->
-                        ChestSupplyPacket.handle(packet, context)));
-
-        NetworkManager.registerReceiver(
-                NetworkManager.Side.C2S,
-                CollectPacket.TYPE,
-                CollectPacket.STREAM_CODEC,
-                (packet, context) -> context.queue(() ->
-                        CollectPacket.handle(packet, context)
-                )
-        );
+    @Environment(EnvType.CLIENT)
+    private static <T> void send(PacketCodec<T> codec, T packet) {
+        FriendlyByteBuf buffer = new FriendlyByteBuf(Unpooled.buffer());
+        codec.encode(buffer, packet);
+        NetworkManager.sendToServer(codec.id(), buffer);
     }
 
     @Environment(EnvType.CLIENT)
     public static void sendBulk(BulkDistributePacket packet) {
-        NetworkManager.sendToServer(packet);
+        send(BulkDistributePacket.STREAM_CODEC, packet);
     }
 
     @Environment(EnvType.CLIENT)
     public static void sendDistribute(DistributePacket packet) {
-        NetworkManager.sendToServer(packet);
+        send(DistributePacket.STREAM_CODEC, packet);
     }
 
     @Environment(EnvType.CLIENT)
     public static void sendCollect(CollectPacket packet) {
-        NetworkManager.sendToServer(packet);
+        send(CollectPacket.STREAM_CODEC, packet);
     }
 
     @Environment(EnvType.CLIENT)
     public static void sendChestCollect(ChestCollectPacket packet) {
-        NetworkManager.sendToServer(packet);
+        send(ChestCollectPacket.STREAM_CODEC, packet);
     }
 
     @Environment(EnvType.CLIENT)
     public static void sendChestSupply(ChestSupplyPacket packet) {
-        NetworkManager.sendToServer(packet);
+        send(ChestSupplyPacket.STREAM_CODEC, packet);
     }
 
     private ModNetworking() {

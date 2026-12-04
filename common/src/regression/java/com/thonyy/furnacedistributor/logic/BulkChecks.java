@@ -37,7 +37,7 @@ final class BulkChecks {
         mask ^= 1L << 10;
         check(mask == 0, "manual deselection");
         var inventory = new net.minecraft.world.entity.player.Inventory(null, new net.minecraft.world.entity.EntityEquipment());
-        var items = inventory.getNonEquipmentItems();
+        var items = inventory.items;
         items.set(0, new ItemStack(Items.RAW_IRON, 64));
         items.set(9, new ItemStack(Items.RAW_IRON, 16));
         items.set(35, new ItemStack(Items.RAW_IRON, 8));
@@ -65,7 +65,7 @@ final class BulkChecks {
         var buffer = new RegistryFriendlyByteBuf(Unpooled.buffer(), RegistryAccess.EMPTY);
         try {
             var intent = new BulkDistributePacket(new BlockPos(-30, -64, 10), new BlockPos(32, 200, -4), InventorySelection.ALL,
-                    net.minecraft.world.level.Level.OVERWORLD.identifier());
+                    net.minecraft.world.level.Level.OVERWORLD.location());
             BulkDistributePacket.STREAM_CODEC.encode(buffer, intent);
             check(buffer.readableBytes() == 24 + 1 + intent.dimension().toString().length(), "bounded intent contains no stack snapshots or client quantities");
             check(BulkDistributePacket.STREAM_CODEC.decode(buffer).equals(intent) && !buffer.isReadable(), "bulk intent round trip");

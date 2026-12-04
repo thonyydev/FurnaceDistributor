@@ -45,7 +45,7 @@ public final class ClientEvents {
         Collector.tick();
         SelectionFeedback.tick();
 
-        if (minecraft.gui.screen() != null || !minecraft.isWindowActive() || !minecraft.player.isAlive()
+        if (minecraft.screen != null || !minecraft.isWindowActive() || !minecraft.player.isAlive()
                 || minecraft.player.isSpectator()) {
             drainKeys();
             return;
@@ -53,7 +53,7 @@ public final class ClientEvents {
 
         if (consumeClicks(KeyBindings.SETTINGS_KEY)) {
             drainKeys();
-            minecraft.gui.setScreen(new DistributorSettingsScreen());
+            minecraft.setScreen(new DistributorSettingsScreen());
             return;
         }
 

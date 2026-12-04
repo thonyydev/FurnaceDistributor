@@ -90,24 +90,24 @@ public final class UiAnimationChecks {
         try {
             check(frame(panel, base, List.of(), 0, true, 360, 240).texts.isEmpty(), "zero-alpha elements are not submitted");
             Frame halfway = frame(panel, base, List.of(), 90, true, 360, 240);
-            close(halfway.texts.getFirst().pose.m21(), 0.75f, "six-pixel entry slide follows eased opacity");
-            check(alpha(halfway.texts.getFirst()) == ARGB.alpha(ARGB.multiplyAlpha(0xFFFFFFFF, 0.875f)), "text uses actual ARGB alpha");
-            check(halfway.rectangles.getFirst().col1() == ARGB.multiplyAlpha(0xB0202020, 0.875f), "backdrop preserves its own base alpha");
-            check(ARGB.alpha(halfway.rectangles.get(1).col1()) == alpha(halfway.texts.getFirst()), "stripe and text fade consistently");
+            close(halfway.texts.get(0).pose.m21(), 0.75f, "six-pixel entry slide follows eased opacity");
+            check(alpha(halfway.texts.get(0)) == ARGB.alpha(ARGB.multiplyAlpha(0xFFFFFFFF, 0.875f)), "text uses actual ARGB alpha");
+            check(halfway.rectangles.get(0).col1() == ARGB.multiplyAlpha(0xB0202020, 0.875f), "backdrop preserves its own base alpha");
+            check(ARGB.alpha(halfway.rectangles.get(1).col1()) == alpha(halfway.texts.get(0)), "stripe and text fade consistently");
             int wrapped = wraps;
             Frame visible = frame(panel, base, List.of(), 180, true, 360, 240);
             check(wraps == wrapped, "unchanged content reuses wrapped text");
-            close(visible.texts.getFirst().pose.m21(), 0, "final HUD position is unchanged");
-            check(alpha(visible.texts.getFirst()) == 255, "entry ends fully opaque");
-            close(halfway.texts.getFirst().pose.m21(), 0.75f, "submitted pose is immutable across later extractions");
+            close(visible.texts.get(0).pose.m21(), 0, "final HUD position is unchanged");
+            check(alpha(visible.texts.get(0)) == 255, "entry ends fully opaque");
+            close(halfway.texts.get(0).pose.m21(), 0.75f, "submitted pose is immutable across later extractions");
             frame(panel, List.of(), List.of(), 200, true, 360, 240);
             Frame exiting = frame(panel, List.of(), List.of(), 320, true, 360, 240);
             var changed = List.of(constructor.newInstance(Component.literal("64 furnaces"), 0xCC88FF));
             Frame reversed = frame(panel, changed, List.of(), 320, true, 360, 240);
-            check(alpha(reversed.texts.getFirst()) == alpha(exiting.texts.getFirst()), "HUD reversal preserves submitted opacity");
-            check(text(reversed.texts.getFirst()).equals("64 furnaces"), "count changes immediately to the exact new value");
-            var backdrop = reversed.rectangles.getFirst();
-            check(Math.max(backdrop.x0(), backdrop.x1()) >= FONT.width((FormattedCharSequence) textField(reversed.texts.getFirst())) + 16,
+            check(alpha(reversed.texts.get(0)) == alpha(exiting.texts.get(0)), "HUD reversal preserves submitted opacity");
+            check(text(reversed.texts.get(0)).equals("64 furnaces"), "count changes immediately to the exact new value");
+            var backdrop = reversed.rectangles.get(0);
+            check(Math.max(backdrop.x0(), backdrop.x1()) >= FONT.width((FormattedCharSequence) textField(reversed.texts.get(0))) + 16,
                     "background immediately accommodates an increased exact count");
             frame(panel, changed, List.of(), 500, true, 360, 240);
             frame(panel, List.of(), List.of(), 510, true, 360, 240);
@@ -120,12 +120,12 @@ public final class UiAnimationChecks {
             frame(panel, base, tips, 1000, true, 360, 240);
             Frame tipVisible = frame(panel, base, tips, 1180, true, 360, 240);
             check(tipVisible.texts.size() == 4 && alpha(tipVisible.texts.get(2)) == 255, "tip enters inside the same panel");
-            check(tipVisible.texts.get(2).scissor.height() <= tipVisible.texts.getFirst().scissor.height(),
+            check(tipVisible.texts.get(2).scissor.height() <= tipVisible.texts.get(0).scissor.height(),
                     "tip reveal is clipped to its shared backdrop");
             ticks.setInt(null, 5);
             frame(panel, base, tips, 5750, true, 360, 240);
             Frame tipExit = frame(panel, base, tips, 5875, true, 360, 240);
-            check(alpha(tipExit.texts.getFirst()) == 255 && alpha(tipExit.texts.get(2)) >= 127
+            check(alpha(tipExit.texts.get(0)) == 255 && alpha(tipExit.texts.get(2)) >= 127
                     && alpha(tipExit.texts.get(2)) <= 128, "tip fades independently during its final 250 ms");
             close(tipExit.texts.get(2).pose.m21(), 1.5f, "tip slide remains subtle");
             ticks.setInt(null, 0);
@@ -144,7 +144,7 @@ public final class UiAnimationChecks {
             wrapped = wraps;
             Frame resized = frame(panel, base, tips, 1, true, 360, 240);
             check(wraps > wrapped, "GUI scale/resolution change invalidates wrapping");
-            backdrop = resized.rectangles.getFirst();
+            backdrop = resized.rectangles.get(0);
             check(Math.max(backdrop.x0(), backdrop.x1()) <= 356 && Math.max(backdrop.y0(), backdrop.y1()) <= 236,
                     "resized panel stays within current GUI viewport");
             check(frame(panel, List.of(), List.of(), 2, false, 360, 240).texts.isEmpty(), "disabled HUD disappears immediately");

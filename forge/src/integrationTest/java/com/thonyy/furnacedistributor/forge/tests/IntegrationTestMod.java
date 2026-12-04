@@ -5,7 +5,7 @@ import net.minecraft.gametest.framework.FunctionGameTestInstance;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.gametest.framework.TestData;
 import net.minecraft.gametest.framework.TestEnvironmentDefinition;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.item.ItemStackTemplate;
 import net.neoforged.neoforge.registries.DeferredItem;
@@ -33,11 +33,11 @@ public final class IntegrationTestMod {
 
     private static final DeferredRegister<Consumer<GameTestHelper>> FUNCTIONS =
             DeferredRegister.create(Registries.TEST_FUNCTION, "furnacedistributor_tests");
-    private static final List<Identifier> TESTS = new ArrayList<>();
+    private static final List<ResourceLocation> TESTS = new ArrayList<>();
 
     private static void add(String name, Consumer<GameTestHelper> test) {
         FUNCTIONS.register(name, () -> test);
-        TESTS.add(Identifier.fromNamespaceAndPath("furnacedistributor_tests", name));
+        TESTS.add(new ResourceLocation("furnacedistributor_tests", name));
     }
     public IntegrationTestMod(IEventBus bus) {
         ITEMS.register(bus);
@@ -90,11 +90,11 @@ public final class IntegrationTestMod {
         }
         FUNCTIONS.register(bus);
         bus.addListener((RegisterGameTestsEvent event) -> {
-            var environment = event.registerEnvironment(Identifier.fromNamespaceAndPath("furnacedistributor_tests", "default"),
+            var environment = event.registerEnvironment(new ResourceLocation("furnacedistributor_tests", "default"),
                     new TestEnvironmentDefinition.AllOf());
             for (var id : TESTS) event.registerTest(id, new FunctionGameTestInstance(
                     ResourceKey.create(Registries.TEST_FUNCTION, id),
-                    new TestData<>(environment, Identifier.fromNamespaceAndPath("furnacedistributor_tests", "empty"), 200, 0, true)));
+                    new TestData<>(environment, new ResourceLocation("furnacedistributor_tests", "empty"), 200, 0, true)));
         });
     }
 }

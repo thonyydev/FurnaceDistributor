@@ -7,7 +7,7 @@ import net.minecraft.client.KeyMapping;
 public final class KeyBindings {
 
     public static final KeyMapping.Category CATEGORY = KeyMapping.Category.register(
-            net.minecraft.resources.Identifier.fromNamespaceAndPath("furnacedistributor", "main"));
+            net.minecraft.resources.new ResourceLocation("furnacedistributor", "main"));
 
     public static final KeyMapping DISTRIBUTE_KEY =
             new KeyMapping(

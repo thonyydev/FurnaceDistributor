@@ -1,5 +1,6 @@
 package com.thonyy.furnacedistributor.client;
 
+import net.minecraft.util.Mth;
 import com.thonyy.furnacedistributor.feedback.PlayerFeedback;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
@@ -43,7 +44,7 @@ public final class SavedAreasScreen extends Screen {
     /** {@code parent} is the screen Done returns to (the menu), or null to return to the game. */
     public static void open(Minecraft mc, Screen parent) {
         if (mc.level == null || SavedAreas.scopeKey(mc) == null) return;
-        mc.gui.setScreen(new SavedAreasScreen(mc.level, parent));
+        mc.setScreen(new SavedAreasScreen(mc.level, parent));
     }
 
     private SavedAreasScreen(ClientLevel level, Screen parent) {
@@ -53,7 +54,7 @@ public final class SavedAreasScreen extends Screen {
     }
 
     @Override public void onClose() {
-        minecraft.gui.setScreen(parent);
+        minecraft.setScreen(parent);
     }
 
     @Override protected void init() {
@@ -119,7 +120,7 @@ public final class SavedAreasScreen extends Screen {
     private void use() {
         SavedAreas.Area area = SavedAreas.use(selected);
         if (area == null) return;
-        minecraft.gui.setScreen(null);
+        minecraft.setScreen(null);
         FurnaceSelectionHandler.showConfirmedArea();
         PlayerFeedback.actionBar(minecraft.player, Component.translatable("message.furnacedistributor.area_activated",
                 area.name, area.furnaces).withStyle(ChatFormatting.GREEN));
@@ -157,7 +158,7 @@ public final class SavedAreasScreen extends Screen {
     }
 
     private void turn(int direction) {
-        page = Math.clamp(page + direction, 0, pages() - 1);
+        page = Mth.clamp(page + direction, 0, pages() - 1);
         refresh();
     }
 
@@ -165,7 +166,7 @@ public final class SavedAreasScreen extends Screen {
         areas = SavedAreas.list();
         if (selected >= areas.size()) selected = -1;
         deleteArmed = false;
-        page = Math.clamp(page, 0, pages() - 1);
+        page = Mth.clamp(page, 0, pages() - 1);
         refresh();
     }
 
@@ -217,7 +218,7 @@ public final class SavedAreasScreen extends Screen {
 
     @Override public void tick() {
         // A world or dimension change means this list no longer applies.
-        if (minecraft.level != level || minecraft.player == null || !minecraft.player.isAlive()) minecraft.gui.setScreen(null);
+        if (minecraft.level != level || minecraft.player == null || !minecraft.player.isAlive()) minecraft.setScreen(null);
     }
 
     @Override public boolean isPauseScreen() { return false; }

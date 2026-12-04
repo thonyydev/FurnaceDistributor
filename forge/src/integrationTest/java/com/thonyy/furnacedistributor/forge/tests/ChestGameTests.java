@@ -39,7 +39,7 @@ public final class ChestGameTests {
 
     static void supply(GameTestHelper helper, ServerPlayer player, int furnaces, BlockPos chest) {
         DistributionManager.supplyFromContainer(player, absolute(helper, 0), absolute(helper, furnaces - 1),
-                helper.absolutePos(chest), player.level().dimension().identifier());
+                helper.absolutePos(chest), player.level().dimension().location());
     }
 
     static void lockContainer(GameTestHelper helper, BaseContainerBlockEntity container) {
@@ -61,7 +61,7 @@ public final class ChestGameTests {
         helper.assertTrue(first.getItem(2).isEmpty() && second.getItem(2).isEmpty(), "outputs collected");
         helper.assertTrue(chest.getItem(0).getCount() == 64 && chest.getItem(1).is(Items.IRON_INGOT) && chest.getItem(1).getCount() == 6
                 && chest.getItem(2).is(Items.COOKED_BEEF) && chest.getItem(2).getCount() == 5, "chest stacks merged, then filled");
-        helper.assertTrue(player.getInventory().getNonEquipmentItems().stream().allMatch(ItemStack::isEmpty), "nothing went to the player");
+        helper.assertTrue(player.getInventory().items.stream().allMatch(ItemStack::isEmpty), "nothing went to the player");
         var text = (TranslatableContents) lastFeedback(player).getContents();
         helper.assertTrue(text.getKey().equals("message.furnacedistributor.collected_to_chest")
                 && java.util.Arrays.equals(text.getArgs(), new Object[]{15, 2}), "chest feedback counts items and furnaces");
@@ -70,7 +70,7 @@ public final class ChestGameTests {
         for (int slot = 0; slot < chest.getContainerSize(); slot++) chest.setItem(slot, new ItemStack(Items.STONE, 64));
         first.setItem(2, new ItemStack(Items.IRON_INGOT, 7));
         collectToChest(helper, player, 1, CHEST);
-        helper.assertTrue(first.getItem(2).isEmpty() && player.getInventory().getNonEquipmentItems().get(0).getCount() == 7,
+        helper.assertTrue(first.getItem(2).isEmpty() && player.getInventory().items.get(0).getCount() == 7,
                 "overflow goes to the inventory");
         helper.assertTrue(key(player).equals("message.furnacedistributor.collected_items")
                 && lastFeedback(player).getSiblings().stream().anyMatch(part -> part.getContents() instanceof TranslatableContents t
@@ -81,7 +81,7 @@ public final class ChestGameTests {
         first.setItem(2, new ItemStack(Items.IRON_INGOT, 9));
         collectToChest(helper, player, 1, CHEST);
         var split = (TranslatableContents) lastFeedback(player).getContents();
-        helper.assertTrue(chest.getItem(4).getCount() == 64 && player.getInventory().getNonEquipmentItems().get(0).getCount() == 12
+        helper.assertTrue(chest.getItem(4).getCount() == 64 && player.getInventory().items.get(0).getCount() == 12
                 && split.getKey().equals("message.furnacedistributor.collected_to_chest")
                 && java.util.Arrays.equals(split.getArgs(), new Object[]{4, 1})
                 && lastFeedback(player).getSiblings().stream().anyMatch(part -> part.getContents() instanceof TranslatableContents t
@@ -89,8 +89,8 @@ public final class ChestGameTests {
                 && java.util.Arrays.equals(t.getArgs(), new Object[]{5})), "split between chest and inventory");
 
         // Chest and inventory full: nothing moves, nothing is lost.
-        for (int i = 0; i < player.getInventory().getNonEquipmentItems().size(); i++) {
-            player.getInventory().getNonEquipmentItems().set(i, new ItemStack(Items.STONE, 64));
+        for (int i = 0; i < player.getInventory().items.size(); i++) {
+            player.getInventory().items.set(i, new ItemStack(Items.STONE, 64));
         }
         first.setItem(2, new ItemStack(Items.IRON_INGOT, 3));
         collectToChest(helper, player, 1, CHEST);
@@ -187,7 +187,7 @@ public final class ChestGameTests {
             supply(helper, player, 1, CHEST);
             helper.assertTrue(furnace.getItem(0).isEmpty() && chest.getItem(0).getCount() == 8, "locked chest rejects supply: "
                     + furnace.getItem(0) + " " + chest.getItem(0) + " " + lastFeedback(player));
-            helper.assertTrue(player.getInventory().getNonEquipmentItems().stream().allMatch(ItemStack::isEmpty), "player untouched");
+            helper.assertTrue(player.getInventory().items.stream().allMatch(ItemStack::isEmpty), "player untouched");
         } finally {
             ServerConfig.get().enableLinkedChests = true;
             ServerConfig.get().maxDistance = maxDistance;

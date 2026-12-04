@@ -49,10 +49,11 @@ jobs:
             26.3|26.2)
               JAVA_VERSION=25
               ;;
-            1.21.1)
+            # 1.20.1 builds for Java 17 through a Gradle toolchain; Loom itself needs Java 21.
+            1.21.1|1.20.1)
               JAVA_VERSION=21
               ;;
-            1.20.2|1.20.1|main)
+            1.20.2|main)
               JAVA_VERSION=17
               ;;
             *)

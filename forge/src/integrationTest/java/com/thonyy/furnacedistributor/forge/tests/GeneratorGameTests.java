@@ -7,7 +7,7 @@ import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -24,7 +24,7 @@ import static ironfurnaces.tileentity.furnaces.BlockIronFurnaceTileBase.*;
 /** Actual Iron Furnaces 26.3 / 1.2.0 entities and ticks; never included in production jars. */
 public class GeneratorGameTests {
     private static ItemStack augment(String name) {
-        return new ItemStack(BuiltInRegistries.ITEM.getValue(Identifier.fromNamespaceAndPath("ironfurnaces", "augment_" + name)));
+        return new ItemStack(BuiltInRegistries.ITEM.getValue(new ResourceLocation("ironfurnaces", "augment_" + name)));
     }
 
     private static void mode(BlockIronFurnaceTileBase furnace, String name) {
@@ -54,12 +54,12 @@ public class GeneratorGameTests {
         distribute(helper, player, 3);
         helper.assertTrue(stored(a) == 64 && stored(b) == 64 && stored(c) == 64 && player.getMainHandItem().isEmpty(), "192 -> 64/64/64");
         a.setItem(GENERATOR_FUEL, ItemStack.EMPTY); b.setItem(GENERATOR_FUEL, ItemStack.EMPTY); c.setItem(GENERATOR_FUEL, ItemStack.EMPTY);
-        player.getInventory().getNonEquipmentItems().set(0, new ItemStack(Items.COAL, 100));
+        player.getInventory().items.set(0, new ItemStack(Items.COAL, 100));
         distribute(helper, player, 3);
         helper.assertTrue(stored(a) == 34 && stored(b) == 33 && stored(c) == 33 && player.getMainHandItem().isEmpty(), "100 -> 34/33/33");
-        player.getInventory().getNonEquipmentItems().set(0, new ItemStack(Items.COAL, 92));
+        player.getInventory().items.set(0, new ItemStack(Items.COAL, 92));
         distribute(helper, player, 3);
-        player.getInventory().getNonEquipmentItems().set(0, new ItemStack(Items.COAL, 12));
+        player.getInventory().items.set(0, new ItemStack(Items.COAL, 12));
         distribute(helper, player, 3); distribute(helper, player, 3);
         helper.assertTrue(stored(a) + stored(b) + stored(c) + player.getMainHandItem().getCount() == 204
                 && player.getMainHandItem().getCount() == 12, "repeated full transfers conserve all coal");
@@ -74,7 +74,7 @@ public class GeneratorGameTests {
         distribute(helper, player, 1);
         helper.assertTrue(stored(a) == 64 && player.getMainHandItem().getCount() == 32, "only remaining 32 debited");
         a.setItem(GENERATOR_FUEL, new ItemStack(Items.COAL, 32));
-        player.getInventory().getNonEquipmentItems().set(0, new ItemStack(Items.COAL, 96));
+        player.getInventory().items.set(0, new ItemStack(Items.COAL, 96));
         distribute(helper, player, 2);
         helper.assertTrue(stored(a) == 64 && stored(b) == 64 && player.getMainHandItem().isEmpty(), "32 + 64 remaining capacity");
         helper.succeed();
@@ -84,18 +84,18 @@ public class GeneratorGameTests {
         var furnace = generator(helper, 0, "diamond");
         var player = player(helper, ItemStack.EMPTY);
         for (var item : new net.minecraft.world.item.Item[]{Items.COBBLESTONE, Items.IRON_ORE, Items.DIAMOND}) {
-            player.getInventory().getNonEquipmentItems().set(0, new ItemStack(item, 16));
+            player.getInventory().items.set(0, new ItemStack(item, 16));
             helper.assertFalse(furnace.canPlaceItem(GENERATOR_FUEL, player.getMainHandItem()), "Iron rejects invalid fuel");
             distribute(helper, player, 1);
             helper.assertTrue(stored(furnace) == 0 && player.getMainHandItem().getCount() == 16
                     && furnace.getItem(INPUT).isEmpty() && inputCount(furnace) == 0, "no processing fallback");
         }
         furnace.setItem(GENERATOR_FUEL, new ItemStack(Items.CHARCOAL, 32));
-        player.getInventory().getNonEquipmentItems().set(0, new ItemStack(Items.COAL, 64));
+        player.getInventory().items.set(0, new ItemStack(Items.COAL, 64));
         distribute(helper, player, 1);
         helper.assertTrue(furnace.getItem(GENERATOR_FUEL).is(Items.CHARCOAL) && stored(furnace) == 32
                 && player.getMainHandItem().getCount() == 64, "coal never overwrites charcoal");
-        player.getInventory().getNonEquipmentItems().set(0, new ItemStack(Items.CHARCOAL, 64));
+        player.getInventory().items.set(0, new ItemStack(Items.CHARCOAL, 64));
         distribute(helper, player, 1);
         helper.assertTrue(stored(furnace) == 64 && player.getMainHandItem().getCount() == 32, "charcoal follows actual Iron validator");
         helper.succeed();
@@ -109,14 +109,14 @@ public class GeneratorGameTests {
         var player = player(helper, named);
         distribute(helper, player, 1);
         helper.assertTrue(stored(furnace) == 8 && player.getMainHandItem().getCount() == 12
-                && ItemStack.isSameItemSameComponents(furnace.getItem(GENERATOR_FUEL), named), "stack component limit and data preserved");
+                && ItemStack.isSameItemSameTags(furnace.getItem(GENERATOR_FUEL), named), "stack component limit and data preserved");
         furnace.getItem(GENERATOR_FUEL).shrink(4);
         helper.assertTrue(named.getCount() == 12, "source and destination are independent");
-        player.getInventory().getNonEquipmentItems().set(0, new ItemStack(Items.COAL, 16));
+        player.getInventory().items.set(0, new ItemStack(Items.COAL, 16));
         distribute(helper, player, 1);
         helper.assertTrue(stored(furnace) == 4 && player.getMainHandItem().getCount() == 16, "components prevent mixing");
         furnace.setItem(GENERATOR_FUEL, ItemStack.EMPTY);
-        player.getInventory().getNonEquipmentItems().set(0, new ItemStack(Items.LAVA_BUCKET));
+        player.getInventory().items.set(0, new ItemStack(Items.LAVA_BUCKET));
         distribute(helper, player, 1);
         helper.assertTrue(stored(furnace) == 1 && furnace.getItem(GENERATOR_FUEL).is(Items.LAVA_BUCKET)
                 && player.getMainHandItem().isEmpty(), "nonstackable fuel limit");
@@ -130,7 +130,7 @@ public class GeneratorGameTests {
         distribute(helper, player, 1);
         helper.assertTrue(stored(furnace) == 64 && player.getMainHandItem().isEmpty(), "real registered test-mod fuel");
         furnace.setItem(GENERATOR_FUEL, ItemStack.EMPTY);
-        player.getInventory().getNonEquipmentItems().set(0, new ItemStack(IntegrationTestMod.REMAINDER_FUEL.get(), 16));
+        player.getInventory().items.set(0, new ItemStack(IntegrationTestMod.REMAINDER_FUEL.get(), 16));
         distribute(helper, player, 1); distribute(helper, player, 1);
         helper.assertTrue(stored(furnace) == 1 && player.getMainHandItem().getCount() == 15, "stackable remainder fuel limited to one, like Iron GUI");
         tick(furnace);
@@ -167,15 +167,15 @@ public class GeneratorGameTests {
         helper.assertTrue(stored(furnace) == 12, "Normal -> Generator uses generator fuel");
         furnace.setItem(GENERATOR_FUEL, ItemStack.EMPTY);
         mode(furnace, "");
-        player.getInventory().getNonEquipmentItems().set(0, new ItemStack(Items.COAL, 12)); distribute(helper, player, 1);
+        player.getInventory().items.set(0, new ItemStack(Items.COAL, 12)); distribute(helper, player, 1);
         helper.assertTrue(furnace.getItem(FUEL).getCount() == 12 && stored(furnace) == 0, "Generator -> Normal uses normal fuel");
         furnace.setItem(FUEL, ItemStack.EMPTY);
         mode(furnace, "factory"); mode(furnace, "generator");
-        player.getInventory().getNonEquipmentItems().set(0, new ItemStack(Items.COAL, 12)); distribute(helper, player, 1);
+        player.getInventory().items.set(0, new ItemStack(Items.COAL, 12)); distribute(helper, player, 1);
         helper.assertTrue(stored(furnace) == 12 && inputCount(furnace) == 0, "Factory -> Generator");
         furnace.setItem(GENERATOR_FUEL, ItemStack.EMPTY);
         mode(furnace, "factory");
-        player.getInventory().getNonEquipmentItems().set(0, new ItemStack(Items.RAW_IRON, 12)); distribute(helper, player, 1);
+        player.getInventory().items.set(0, new ItemStack(Items.RAW_IRON, 12)); distribute(helper, player, 1);
         helper.assertTrue(inputCount(furnace) == 12 && stored(furnace) == 0
                 && FurnaceAccessRegistry.find(furnace).access() == adapter, "Generator -> Factory, same cached adapter");
         helper.succeed();
@@ -227,21 +227,21 @@ public class GeneratorGameTests {
         helper.assertTrue(furnace.getItem(GENERATOR_FUEL).is(Items.BREAD) && stored(furnace) == 16
                 && player.getMainHandItem().isEmpty(), "Smoking generator does not require a cooking recipe");
         furnace.setItem(GENERATOR_FUEL, ItemStack.EMPTY);
-        player.getInventory().getNonEquipmentItems().set(0, new ItemStack(Items.COAL, 16)); distribute(helper, player, 1);
+        player.getInventory().items.set(0, new ItemStack(Items.COAL, 16)); distribute(helper, player, 1);
         helper.assertTrue(stored(furnace) == 0 && player.getMainHandItem().getCount() == 16, "Smoking rejects coal");
         furnace.setItem(AUGMENT_RED, augment("blasting")); tick(furnace);
-        player.getInventory().getNonEquipmentItems().set(0, new ItemStack(Items.DIAMOND, 16));
+        player.getInventory().items.set(0, new ItemStack(Items.DIAMOND, 16));
         helper.assertTrue(furnace.hasGeneratorBlastingRecipe(player.getMainHandItem())
                 && furnace.canPlaceItem(GENERATOR_FUEL, player.getMainHandItem()), "Blasting Generator has its own diamond energy recipe");
         distribute(helper, player, 1);
         helper.assertTrue(furnace.getItem(GENERATOR_FUEL).is(Items.DIAMOND) && stored(furnace) == 16
                 && player.getMainHandItem().isEmpty(), "diamond valid only under real Blasting Generator rules");
         furnace.setItem(GENERATOR_FUEL, ItemStack.EMPTY);
-        player.getInventory().getNonEquipmentItems().set(0, new ItemStack(Items.COBBLESTONE, 16)); distribute(helper, player, 1);
+        player.getInventory().items.set(0, new ItemStack(Items.COBBLESTONE, 16)); distribute(helper, player, 1);
         helper.assertTrue(stored(furnace) == 0 && player.getMainHandItem().getCount() == 16, "Blasting rejects cobblestone despite cooking recipe");
         furnace.setItem(AUGMENT_RED, ItemStack.EMPTY); tick(furnace);
         var heater = BuiltInRegistries.ITEM.stream().filter(item -> item instanceof ironfurnaces.items.ItemHeater).findFirst().orElseThrow();
-        player.getInventory().getNonEquipmentItems().set(0, new ItemStack(heater));
+        player.getInventory().items.set(0, new ItemStack(heater));
         helper.assertTrue(isItemFuel(player.getMainHandItem(), furnace.recipeType, furnace.getLevel())
                 && !furnace.canPlaceItem(GENERATOR_FUEL, player.getMainHandItem()), "isItemFuel accepts Heater but Generator Container rejects it");
         distribute(helper, player, 1);

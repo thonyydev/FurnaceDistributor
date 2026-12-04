@@ -53,7 +53,7 @@ public final class DistributorSettingsScreen extends Screen {
             addRenderableWidget(Button.builder(Component.translatable("config.furnacedistributor.close_without_saving"), button -> {
                 reportSaveFailure();
                 closeHandled = true;
-                minecraft.gui.setScreen(parent);
+                minecraft.setScreen(parent);
             }).bounds(width / 2 + 4, top + 160, 146, 20)
                     .tooltip(Tooltip.create(Component.translatable("config.furnacedistributor.unsaved.tooltip"))).build());
         } else {
@@ -92,7 +92,7 @@ public final class DistributorSettingsScreen extends Screen {
             return;
         }
         closeHandled = true;
-        minecraft.gui.setScreen(parent);
+        minecraft.setScreen(parent);
     }
 
     @Override

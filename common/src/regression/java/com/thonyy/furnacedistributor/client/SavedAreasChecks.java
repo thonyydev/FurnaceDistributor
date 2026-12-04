@@ -68,7 +68,7 @@ public final class SavedAreasChecks {
         data.scopes.put("local:world|minecraft:the_nether", new SavedAreas.Scope());
         data.validate();
         List<SavedAreas.Area> areas = data.scopes.get("local:world|minecraft:overworld").areas;
-        check(areas.getFirst().name.equals("Ores") && areas.stream().filter(a -> a.name.equalsIgnoreCase("ores")).count() == 1,
+        check(areas.get(0).name.equals("Ores") && areas.stream().filter(a -> a.name.equalsIgnoreCase("ores")).count() == 1,
                 "case-insensitive duplicate names keep the first");
         check(areas.stream().noneMatch(a -> a.name.equals("Broken") || a.name.equals("Huge")), "malformed and oversized areas dropped");
         check(areas.size() == SavedAreas.MAX_AREAS, "area count capped");
@@ -94,15 +94,15 @@ public final class SavedAreasChecks {
             check(SavedAreas.saveCurrent(" ") == SavedAreas.SaveResult.INVALID_NAME, "invalid name not saved");
             check(SavedAreas.saveCurrent("Ores") == SavedAreas.SaveResult.SAVED
                     && "Ores".equals(FurnaceSelectionHandler.getActiveName()), "saving names the current area");
-            check(SavedAreas.list().getFirst().chestPos().equals(chest), "saved area keeps the linked chest");
+            check(SavedAreas.list().get(0).chestPos().equals(chest), "saved area keeps the linked chest");
 
             FurnaceSelectionHandler.setLinkedChest(null);
             SavedAreas.currentChanged();
-            check(SavedAreas.list().getFirst().chestPos() == null, "unlinking updates the active named area");
+            check(SavedAreas.list().get(0).chestPos() == null, "unlinking updates the active named area");
 
             FurnaceSelectionHandler.restore(SavedAreas.Area.of(null, new BlockPos(10, 64, 0), new BlockPos(12, 64, 0), chest, 3));
             SavedAreas.currentChanged();
-            check(SavedAreas.list().getFirst().chestPos() == null, "an unnamed area never changes a saved one");
+            check(SavedAreas.list().get(0).chestPos() == null, "an unnamed area never changes a saved one");
             check(SavedAreas.saveCurrent("food") == SavedAreas.SaveResult.SAVED && SavedAreas.list().size() == 2, "second area saved");
             check(SavedAreas.saveCurrent("FOOD") == SavedAreas.SaveResult.REPLACED && SavedAreas.list().size() == 2,
                     "same name, any case, replaces");
@@ -129,7 +129,7 @@ public final class SavedAreasChecks {
             }
             check(SavedAreas.list().size() == SavedAreas.MAX_AREAS, "fills up to the limit");
             check(SavedAreas.saveCurrent("One too many") == SavedAreas.SaveResult.FULL, "limit enforced");
-            check(SavedAreas.saveCurrent(names.getLast()) == SavedAreas.SaveResult.REPLACED, "replacing still works when full");
+            check(SavedAreas.saveCurrent(com.google.common.collect.Iterables.getLast(names)) == SavedAreas.SaveResult.REPLACED, "replacing still works when full");
 
             SavedAreas.enter("server:example.org|minecraft:overworld");
             check(!FurnaceSelectionHandler.hasConfirmedArea() && SavedAreas.list().isEmpty(), "scopes are separate per world/server");

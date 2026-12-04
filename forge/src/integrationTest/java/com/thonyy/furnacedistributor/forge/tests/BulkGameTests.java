@@ -20,7 +20,7 @@ import static com.thonyy.furnacedistributor.forge.tests.VanillaGameTests.*;
 
 public final class BulkGameTests {
     static void bulk(GameTestHelper helper, ServerPlayer player, int furnaces, long mask) {
-        DistributionManager.distributeBulk(player, absolute(helper, 0), absolute(helper, furnaces - 1), mask, player.level().dimension().identifier());
+        DistributionManager.distributeBulk(player, absolute(helper, 0), absolute(helper, furnaces - 1), mask, player.level().dimension().location());
     }
 
     static Component feedback(ServerPlayer player) {
@@ -44,12 +44,12 @@ public final class BulkGameTests {
         var player = player(helper, new ItemStack(Items.RAW_IRON, 64));
         for (int slot = 1; slot < 5; slot++) player.getInventory().setItem(slot, new ItemStack(Items.RAW_IRON, 64));
         player.getInventory().setItem(8, new ItemStack(Items.RAW_IRON, 64));
-        DistributionManager.distributeBulk(player, helper.absolutePos(FIRST), helper.absolutePos(FIRST.offset(3, 1, 3)), 31, player.level().dimension().identifier());
+        DistributionManager.distributeBulk(player, helper.absolutePos(FIRST), helper.absolutePos(FIRST.offset(3, 1, 3)), 31, player.level().dimension().location());
         for (var furnace : furnaces) helper.assertTrue(furnace.getItem(0).getCount() == 10, "equivalent sources share one balanced plan");
         for (int slot = 0; slot < 5; slot++) helper.assertTrue(player.getInventory().getItem(slot).isEmpty(), "selected sources debited");
         helper.assertTrue(player.getInventory().getItem(8).getCount() == 64, "unselected equivalent stack untouched");
         result(helper, player, 320, 32, 32);
-        DistributionManager.distributeBulk(player, helper.absolutePos(FIRST), helper.absolutePos(FIRST.offset(3, 1, 3)), 31, player.level().dimension().identifier());
+        DistributionManager.distributeBulk(player, helper.absolutePos(FIRST), helper.absolutePos(FIRST.offset(3, 1, 3)), 31, player.level().dimension().location());
         helper.assertTrue(furnaces.stream().mapToInt(furnace -> furnace.getItem(0).getCount()).sum() == 320,
                 "replaying an emptied selection cannot duplicate items");
         helper.succeed();
@@ -102,10 +102,10 @@ public final class BulkGameTests {
         player.getInventory().setItem(1, new ItemStack(Items.RAW_GOLD, 4));
         bulk(helper, player, 3, 15);
         helper.assertTrue(first.getItem(0).getCount() == 9 && second.getItem(0).getCount() == 9 && third.getItem(0).getCount() == 5
-                && ItemStack.isSameItemSameComponents(first.getItem(0), expectedA)
+                && ItemStack.isSameItemSameTags(first.getItem(0), expectedA)
                 && first.getItem(0).get(DataComponents.CUSTOM_NAME).getString().equals("a")
                 && second.getItem(0).get(DataComponents.CUSTOM_NAME).getString().equals("b"), "live slot contents and distinct components preserved");
-        helper.assertTrue(player.getInventory().getNonEquipmentItems().stream().allMatch(ItemStack::isEmpty), "exactly 20 live selected items transferred");
+        helper.assertTrue(player.getInventory().items.stream().allMatch(ItemStack::isEmpty), "exactly 20 live selected items transferred");
         result(helper, player, 20, 3, 3);
         helper.succeed();
     }
@@ -149,7 +149,7 @@ public final class BulkGameTests {
         var furnace = furnace(helper, 0, Blocks.FURNACE);
         var player = player(helper, new ItemStack(Items.RAW_IRON, 16));
         player.getInventory().setItem(1, new ItemStack(Items.COAL, 16));
-        DistributionManager.distributeBulk(player, absolute(helper, 0), absolute(helper, 0), 1, net.minecraft.world.level.Level.NETHER.identifier());
+        DistributionManager.distributeBulk(player, absolute(helper, 0), absolute(helper, 0), 1, net.minecraft.world.level.Level.NETHER.location());
         for (long invalid : new long[]{0, -1, 1L << 36, 1L << 40}) bulk(helper, player, 1, invalid);
         ServerConfig.get().maxBulkSlots = 1;
         try { bulk(helper, player, 1, 3); }
@@ -192,11 +192,11 @@ public final class BulkGameTests {
             try {
                 position.set(player, new net.minecraft.world.phys.Vec3(unloaded.getX(), unloaded.getY(), unloaded.getZ()));
                 helper.assertFalse(helper.getLevel().hasChunk(unloaded.getX() >> 4, unloaded.getZ() >> 4), "fixture starts unloaded");
-                DistributionManager.distributeBulk(player, unloaded, unloaded, 1, player.level().dimension().identifier());
+                DistributionManager.distributeBulk(player, unloaded, unloaded, 1, player.level().dimension().location());
                 helper.assertTrue(!helper.getLevel().hasChunk(unloaded.getX() >> 4, unloaded.getZ() >> 4)
                         && player.getMainHandItem().getCount() == 16 && !FurnaceArea.scan(helper.getLevel(), unloaded, unloaded).valid(),
                         "bulk does not load a chunk or debit its source");
-                DistributionManager.distributeBulk(player, unloaded, unloaded.offset(100000, 0, 0), 1, player.level().dimension().identifier());
+                DistributionManager.distributeBulk(player, unloaded, unloaded.offset(100000, 0, 0), 1, player.level().dimension().location());
                 helper.assertTrue(player.getMainHandItem().getCount() == 16, "oversized area rejected");
             } finally { position.set(player, original); }
         } catch (ReflectiveOperationException exception) { throw new AssertionError(exception); }

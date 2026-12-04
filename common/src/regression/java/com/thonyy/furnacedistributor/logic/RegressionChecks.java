@@ -336,17 +336,17 @@ public final class RegressionChecks {
         Inventory inventory = new Inventory(null, new net.minecraft.world.entity.EntityEquipment());
         ItemStack emptyInventoryOutput = new ItemStack(Items.IRON_INGOT, 32);
         InventoryTransfer.insert(inventory, emptyInventoryOutput);
-        check(emptyInventoryOutput.isEmpty() && inventory.getNonEquipmentItems().get(0).getCount() == 32, "empty inventory collection");
+        check(emptyInventoryOutput.isEmpty() && inventory.items.get(0).getCount() == 32, "empty inventory collection");
         InventoryTransfer.insert(inventory, ItemStack.EMPTY);
-        check(inventory.getNonEquipmentItems().get(0).getCount() == 32 && inventory.getNonEquipmentItems().get(1).isEmpty(), "empty furnace output changes nothing");
+        check(inventory.items.get(0).getCount() == 32 && inventory.items.get(1).isEmpty(), "empty furnace output changes nothing");
         inventory = new Inventory(null, new net.minecraft.world.entity.EntityEquipment());
-        inventory.getNonEquipmentItems().set(0, new ItemStack(Items.IRON_INGOT, 60));
+        inventory.items.set(0, new ItemStack(Items.IRON_INGOT, 60));
         ItemStack remaining = new ItemStack(Items.IRON_INGOT, 10);
         InventoryTransfer.insert(inventory, remaining);
-        check(remaining.isEmpty() && inventory.getNonEquipmentItems().get(0).getCount() == 64 && inventory.getNonEquipmentItems().get(1).getCount() == 6,
+        check(remaining.isEmpty() && inventory.items.get(0).getCount() == 64 && inventory.items.get(1).getCount() == 6,
                 "merge before empty slots");
         inventory = new Inventory(null, new net.minecraft.world.entity.EntityEquipment());
-        for (int i = 0; i < inventory.getNonEquipmentItems().size(); i++) inventory.getNonEquipmentItems().set(i, new ItemStack(Items.STONE, 64));
+        for (int i = 0; i < inventory.items.size(); i++) inventory.items.set(i, new ItemStack(Items.STONE, 64));
         inventory.setItem(Inventory.SLOT_OFFHAND, new ItemStack(Items.IRON_INGOT, 63));
         remaining = new ItemStack(Items.IRON_INGOT, 10);
         InventoryTransfer.insert(inventory, remaining);
@@ -355,24 +355,24 @@ public final class RegressionChecks {
         inventory.setItem(Inventory.SLOT_OFFHAND, ItemStack.EMPTY);
         InventoryTransfer.insert(inventory, remaining);
         check(remaining.getCount() == 9 && inventory.getItem(Inventory.SLOT_OFFHAND).isEmpty(), "empty offhand is not filled");
-        inventory.getNonEquipmentItems().set(0, new ItemStack(Items.IRON_INGOT, 61));
+        inventory.items.set(0, new ItemStack(Items.IRON_INGOT, 61));
         ItemStack firstOutput = new ItemStack(Items.IRON_INGOT, 2);
         ItemStack secondOutput = new ItemStack(Items.IRON_INGOT, 5);
         InventoryTransfer.insert(inventory, firstOutput);
         InventoryTransfer.insert(inventory, secondOutput);
-        check(firstOutput.isEmpty() && secondOutput.getCount() == 4 && inventory.getNonEquipmentItems().get(0).getCount() == 64,
+        check(firstOutput.isEmpty() && secondOutput.getCount() == 4 && inventory.items.get(0).getCount() == 64,
                 "multiple furnace outputs share available capacity and preserve partial remainder");
         ItemStack fullOutput = new ItemStack(Items.IRON_INGOT, 7);
         InventoryTransfer.insert(inventory, fullOutput);
-        check(fullOutput.getCount() == 7 && inventory.getNonEquipmentItems().get(0).getCount() == 64, "full inventory leaves output untouched");
-        inventory.getNonEquipmentItems().set(0, new ItemStack(Items.IRON_INGOT, 50));
-        inventory.getNonEquipmentItems().get(0).set(DataComponents.CUSTOM_NAME, Component.literal("different components"));
+        check(fullOutput.getCount() == 7 && inventory.items.get(0).getCount() == 64, "full inventory leaves output untouched");
+        inventory.items.set(0, new ItemStack(Items.IRON_INGOT, 50));
+        inventory.items.get(0).set(DataComponents.CUSTOM_NAME, Component.literal("different components"));
         InventoryTransfer.insert(inventory, remaining);
-        check(remaining.getCount() == 9 && inventory.getNonEquipmentItems().get(0).getCount() == 50, "different components do not merge");
+        check(remaining.getCount() == 9 && inventory.items.get(0).getCount() == 50, "different components do not merge");
         inventory = new Inventory(null, new net.minecraft.world.entity.EntityEquipment());
         remaining = new ItemStack(Items.ENDER_PEARL, 20);
         InventoryTransfer.insert(inventory, remaining);
-        check(remaining.isEmpty() && inventory.getNonEquipmentItems().get(0).getCount() == 16 && inventory.getNonEquipmentItems().get(1).getCount() == 4,
+        check(remaining.isEmpty() && inventory.items.get(0).getCount() == 16 && inventory.items.get(1).getCount() == 4,
                 "item stack limits");
     }
 
@@ -424,7 +424,7 @@ public final class RegressionChecks {
                     && !buffer.isReadable(), "chest collection packet round trip");
             buffer.clear();
             var supply = new com.thonyy.furnacedistributor.network.ChestSupplyPacket(first, second, chest,
-                    net.minecraft.resources.Identifier.withDefaultNamespace("the_nether"));
+                    net.minecraft.resources.ResourceLocation.withDefaultNamespace("the_nether"));
             com.thonyy.furnacedistributor.network.ChestSupplyPacket.STREAM_CODEC.encode(buffer, supply);
             check(com.thonyy.furnacedistributor.network.ChestSupplyPacket.STREAM_CODEC.decode(buffer).equals(supply)
                     && !buffer.isReadable(), "chest supply packet round trip");
@@ -733,11 +733,11 @@ public final class RegressionChecks {
             }
         };
         @SuppressWarnings("unchecked") var limited = (java.util.List<BlockPos>) visible.invoke(null, positions, frustum, 8, 0.5);
-        check(limited.size() == 8 && limited.getFirst().getX() == 32 && visited[0] == 40,
+        check(limited.size() == 8 && limited.get(0).getX() == 32 && visited[0] == 40,
                 "offscreen positions do not consume budget; stop searching once budget is filled");
         check(positions.size() == 64, "render budget does not truncate selected furnace count");
         @SuppressWarnings("unchecked") var full = (java.util.List<BlockPos>) visible.invoke(null, positions, frustum, 64, 0.5);
-        check(full.size() == 32 && full.getLast().getX() == 63, "full budget preserves all visible positions");
+        check(full.size() == 32 && com.google.common.collect.Iterables.getLast(full).getX() == 63, "full budget preserves all visible positions");
         check(((java.util.List<?>) visible.invoke(null, positions.subList(0, 16), frustum, 64, 0.5)).isEmpty(),
                 "entirely offscreen selection submits no item previews");
         var actualFrustum = new net.minecraft.client.renderer.culling.Frustum(new org.joml.Matrix4f(), new org.joml.Matrix4f());

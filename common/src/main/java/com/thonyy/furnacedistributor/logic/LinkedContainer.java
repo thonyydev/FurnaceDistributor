@@ -20,7 +20,7 @@ public final class LinkedContainer {
             OperationGuard.error(player, "chest_disabled");
             return null;
         }
-        ServerLevel level = player.level();
+        ServerLevel level = player.serverLevel();
         if (!loaded(level, pos)) {
             OperationGuard.error(player, "chest_unavailable");
             return null;

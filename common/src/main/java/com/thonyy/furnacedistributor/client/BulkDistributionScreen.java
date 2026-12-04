@@ -54,7 +54,7 @@ public final class BulkDistributionScreen extends net.minecraft.client.gui.scree
             if (count == 0) PlayerFeedback.actionBar(mc.player, Component.translatable("message.furnacedistributor.no_furnaces"));
             return;
         }
-        mc.gui.setScreen(new BulkDistributionScreen(mc, first, second, count));
+        mc.setScreen(new BulkDistributionScreen(mc, first, second, count));
     }
 
     private BulkDistributionScreen(Minecraft mc, BlockPos first, BlockPos second, int count) {
@@ -81,7 +81,7 @@ public final class BulkDistributionScreen extends net.minecraft.client.gui.scree
             }
         }
         matching = addRenderableWidget(Button.builder(Component.translatable("bulk.furnacedistributor.matching"), button -> {
-            selected = InventorySelection.matching(selected, anchor, player.getInventory().getNonEquipmentItems()::get);
+            selected = InventorySelection.matching(selected, anchor, player.getInventory().items::get);
             refresh();
         }).bounds(left + 8, gridTop + 90, panelWidth - 16, 20).build());
         int half = (panelWidth - 20) / 2;
@@ -109,7 +109,7 @@ public final class BulkDistributionScreen extends net.minecraft.client.gui.scree
         for (int slot = 0; slot < slots.length; slot++) if (slots[slot].stack.isEmpty()) intent &= ~(1L << slot);
         if (intent == 0) { refresh(); return; }
         confirm.active = false;
-        ModNetworking.sendBulk(new BulkDistributePacket(first, second, intent, level.dimension().identifier()));
+        ModNetworking.sendBulk(new BulkDistributePacket(first, second, intent, level.dimension().location()));
         onClose();
     }
 
@@ -117,7 +117,7 @@ public final class BulkDistributionScreen extends net.minecraft.client.gui.scree
         long total = 0;
         int stackCount = 0;
         for (int slot = 0; slot < slots.length; slot++) {
-            ItemStack stack = player.getInventory().getNonEquipmentItems().get(slot);
+            ItemStack stack = player.getInventory().items.get(slot);
             if (stack.isEmpty()) selected &= ~(1L << slot);
             SlotButton button = slots[slot];
             boolean chosen = (selected & (1L << slot)) != 0;
