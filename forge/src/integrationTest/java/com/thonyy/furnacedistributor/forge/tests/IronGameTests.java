@@ -4,7 +4,6 @@ import com.thonyy.furnacedistributor.config.ServerConfig;
 import com.thonyy.furnacedistributor.furnace.*;
 import com.thonyy.furnacedistributor.logic.*;
 import ironfurnaces.tileentity.furnaces.BlockIronFurnaceTileBase;
-import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.network.chat.Component;
@@ -14,7 +13,7 @@ import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.crafting.RecipeType;
-import net.minecraft.world.item.crafting.SingleRecipeInput;
+import net.minecraft.world.SimpleContainer;
 import net.minecraft.world.level.block.Blocks;
 
 import java.util.Arrays;
@@ -27,7 +26,7 @@ public class IronGameTests {
         var normal = iron(helper, 0, "iron", false);
         var factory = iron(helper, 1, "diamond", true);
         var generator = iron(helper, 2, "gold", false);
-        generator.setItem(BlockIronFurnaceTileBase.AUGMENT_BLUE, new ItemStack(BuiltInRegistries.ITEM.getValue(
+        generator.setItem(BlockIronFurnaceTileBase.AUGMENT_BLUE, new ItemStack(BuiltInRegistries.ITEM.get(
                 new ResourceLocation("ironfurnaces", "augment_generator"))));
         tick(generator);
         helper.assertTrue(generator.isGenerator(), "generator mode really active");
@@ -55,12 +54,12 @@ public class IronGameTests {
     }
 
     static BlockIronFurnaceTileBase iron(GameTestHelper helper, int index, String name, boolean factory) {
-        var block = BuiltInRegistries.BLOCK.getValue(new ResourceLocation("ironfurnaces", name + "_furnace"));
+        var block = BuiltInRegistries.BLOCK.get(new ResourceLocation("ironfurnaces", name + "_furnace"));
         helper.assertTrue(block != Blocks.AIR, "known Iron block " + name);
         helper.setBlock(FIRST.offset(index, 0, 0), block);
-        BlockIronFurnaceTileBase furnace = helper.getBlockEntity(FIRST.offset(index, 0, 0), BlockIronFurnaceTileBase.class);
+        BlockIronFurnaceTileBase furnace = ((BlockIronFurnaceTileBase) helper.getBlockEntity(FIRST.offset(index, 0, 0)));
         if (factory) {
-            furnace.setItem(BlockIronFurnaceTileBase.AUGMENT_BLUE, new ItemStack(BuiltInRegistries.ITEM.getValue(
+            furnace.setItem(BlockIronFurnaceTileBase.AUGMENT_BLUE, new ItemStack(BuiltInRegistries.ITEM.get(
                     new ResourceLocation("ironfurnaces", "augment_factory"))));
             tick(furnace);
             helper.assertTrue(furnace.isFactory(), "actual Factory Augment activates mode");
@@ -108,13 +107,13 @@ public class IronGameTests {
                 && player.getMainHandItem().getCount() == 32, "cases 4/5: partial capacity and incompatible input");
         a.clearContent(); b.clearContent();
         ItemStack named = new ItemStack(Items.COBBLESTONE, 10);
-        named.set(DataComponents.CUSTOM_NAME, Component.literal("exact data"));
+        named.setHoverName(Component.literal("exact data"));
         player.getInventory().items.set(0, named);
         distribute(helper, player, 2);
-        helper.assertTrue(a.getItem(0).getCount() == 5 && b.getItem(0).getCount() == 5 && a.getItem(0).has(DataComponents.CUSTOM_NAME),
+        helper.assertTrue(a.getItem(0).getCount() == 5 && b.getItem(0).getCount() == 5 && a.getItem(0).hasCustomHoverName(),
                 "Iron input components preserved");
         a.clearContent(); b.clearContent();
-        a.setItem(BlockIronFurnaceTileBase.AUGMENT_RED, new ItemStack(BuiltInRegistries.ITEM.getValue(
+        a.setItem(BlockIronFurnaceTileBase.AUGMENT_RED, new ItemStack(BuiltInRegistries.ITEM.get(
                 new ResourceLocation("ironfurnaces", "augment_blasting"))));
         tick(a);
         player.getInventory().items.set(0, new ItemStack(Items.COBBLESTONE, 10));
@@ -184,14 +183,14 @@ public class IronGameTests {
 
     public static void factoryOutputsFullPartialComponentsAndXp(GameTestHelper helper) {
         var furnace = iron(helper, 0, "diamond", true);
-        var recipe = helper.getLevel().recipeAccess().getRecipeFor(RecipeType.SMELTING,
-                new SingleRecipeInput(new ItemStack(Items.RAW_IRON)), helper.getLevel()).orElseThrow();
+        var recipe = helper.getLevel().getRecipeManager().getRecipeFor(RecipeType.SMELTING,
+                new SimpleContainer(new ItemStack(Items.RAW_IRON)), helper.getLevel()).orElseThrow();
         furnace.setRecipeUsed(recipe);
         // Two raw-iron smelts guarantee at least one XP; one can legitimately round down to zero.
         furnace.setRecipeUsed(recipe);
         int[] outputs = FurnaceAccessRegistry.find(furnace).access().outputSlots(furnace);
         ItemStack named = new ItemStack(Items.IRON_INGOT, 10);
-        named.set(DataComponents.CUSTOM_NAME, Component.literal("factory output"));
+        named.setHoverName(Component.literal("factory output"));
         for (int slot : outputs) furnace.setItem(slot, named.copy());
         ServerPlayer player = player(helper, ItemStack.EMPTY);
         for (int i = 0; i < player.getInventory().items.size(); i++) player.getInventory().items.set(i, new ItemStack(Items.STONE, 64));
@@ -202,8 +201,8 @@ public class IronGameTests {
         player.getInventory().items.set(1, named.copyWithCount(60));
         collect(helper, player, 1);
         helper.assertTrue(furnace.getItem(outputs[0]).getCount() == 6 && furnace.recipes.isEmpty(), "partial output clears XP once");
-        helper.assertTrue(!helper.getEntities(net.minecraft.world.entity.EntityTypes.EXPERIENCE_ORB, FIRST, 8).isEmpty(), "Iron XP delivered");
-        int orbs = helper.getEntities(net.minecraft.world.entity.EntityTypes.EXPERIENCE_ORB, FIRST, 8).size();
+        helper.assertTrue(!helper.getEntities(net.minecraft.world.entity.EntityType.EXPERIENCE_ORB, FIRST, 8).isEmpty(), "Iron XP delivered");
+        int orbs = helper.getEntities(net.minecraft.world.entity.EntityType.EXPERIENCE_ORB, FIRST, 8).size();
         player.getInventory().items.set(1, ItemStack.EMPTY);
         player.getInventory().items.set(2, ItemStack.EMPTY);
         collect(helper, player, 1);
@@ -211,22 +210,22 @@ public class IronGameTests {
         helper.assertTrue(Arrays.stream(outputs).allMatch(slot -> furnace.getItem(slot).isEmpty())
                 && player.getInventory().items.get(1).getCount() + player.getInventory().items.get(2).getCount() == 66,
                 "case 9: all outputs collected, including inactive normal output");
-        helper.assertTrue(player.getInventory().items.get(1).has(DataComponents.CUSTOM_NAME)
-                && helper.getEntities(net.minecraft.world.entity.EntityTypes.EXPERIENCE_ORB, FIRST, 8).size() == orbs, "preserve data; no duplicate XP");
+        helper.assertTrue(player.getInventory().items.get(1).hasCustomHoverName()
+                && helper.getEntities(net.minecraft.world.entity.EntityType.EXPERIENCE_ORB, FIRST, 8).size() == orbs, "preserve data; no duplicate XP");
         helper.succeed();
     }
 
     public static void xpDisabledAndGeneratorExcluded(GameTestHelper helper) {
         var furnace = iron(helper, 0, "iron", false);
-        var recipe = helper.getLevel().recipeAccess().getRecipeFor(RecipeType.SMELTING,
-                new SingleRecipeInput(new ItemStack(Items.RAW_IRON)), helper.getLevel()).orElseThrow();
+        var recipe = helper.getLevel().getRecipeManager().getRecipeFor(RecipeType.SMELTING,
+                new SimpleContainer(new ItemStack(Items.RAW_IRON)), helper.getLevel()).orElseThrow();
         furnace.setRecipeUsed(recipe);
         furnace.setItem(BlockIronFurnaceTileBase.OUTPUT, new ItemStack(Items.IRON_INGOT, 2));
         ServerPlayer player = player(helper, ItemStack.EMPTY);
         ServerConfig.get().collectExperience = false;
         collect(helper, player, 1);
         helper.assertTrue(furnace.getItem(2).isEmpty() && furnace.recipes.size() == 1, "disabled XP preserves ledger");
-        furnace.setItem(BlockIronFurnaceTileBase.AUGMENT_BLUE, new ItemStack(BuiltInRegistries.ITEM.getValue(
+        furnace.setItem(BlockIronFurnaceTileBase.AUGMENT_BLUE, new ItemStack(BuiltInRegistries.ITEM.get(
                 new ResourceLocation("ironfurnaces", "augment_generator"))));
         tick(furnace);
         helper.assertTrue(furnace.isGenerator(), "generator mode active");
@@ -249,7 +248,7 @@ public class IronGameTests {
         }
         collect(helper, player, 1);
         helper.assertTrue(player.getInventory().items.stream().filter(stack -> stack.is(Items.IRON_INGOT)).mapToInt(ItemStack::getCount).sum() == 6
-                && furnace.recipes.isEmpty() && !helper.getEntities(net.minecraft.world.entity.EntityTypes.EXPERIENCE_ORB, FIRST, 8).isEmpty(),
+                && furnace.recipes.isEmpty() && !helper.getEntities(net.minecraft.world.entity.EntityType.EXPERIENCE_ORB, FIRST, 8).isEmpty(),
                 "end-to-end Factory processing, collection and XP");
         helper.succeed();
     }
@@ -280,8 +279,8 @@ public class IronGameTests {
         int[] outputs = FurnaceAccessRegistry.find(factory).access().outputSlots(factory);
         for (int slot : outputs) factory.setItem(slot, new ItemStack(Items.IRON_INGOT, 3));
         locked.setItem(2, new ItemStack(Items.IRON_INGOT, 5));
-        var recipe = helper.getLevel().recipeAccess().getRecipeFor(RecipeType.SMELTING,
-                new SingleRecipeInput(new ItemStack(Items.RAW_IRON)), helper.getLevel()).orElseThrow();
+        var recipe = helper.getLevel().getRecipeManager().getRecipeFor(RecipeType.SMELTING,
+                new SimpleContainer(new ItemStack(Items.RAW_IRON)), helper.getLevel()).orElseThrow();
         factory.setRecipeUsed(recipe);
         factory.setRecipeUsed(recipe);
         collect(helper, player, 2);

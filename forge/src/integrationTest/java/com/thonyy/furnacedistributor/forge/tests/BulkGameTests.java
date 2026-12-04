@@ -4,7 +4,6 @@ import com.thonyy.furnacedistributor.config.ServerConfig;
 import com.thonyy.furnacedistributor.logic.DistributionManager;
 import com.thonyy.furnacedistributor.logic.FurnaceArea;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.component.DataComponents;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.contents.TranslatableContents;
@@ -39,7 +38,7 @@ public final class BulkGameTests {
         for (int i = 0; i < 32; i++) {
             BlockPos pos = FIRST.offset(i % 4, i / 16, i / 4 % 4);
             helper.setBlock(pos, Blocks.FURNACE);
-            furnaces.add(helper.getBlockEntity(pos, AbstractFurnaceBlockEntity.class));
+            furnaces.add(((AbstractFurnaceBlockEntity) helper.getBlockEntity(pos)));
         }
         var player = player(helper, new ItemStack(Items.RAW_IRON, 64));
         for (int slot = 1; slot < 5; slot++) player.getInventory().setItem(slot, new ItemStack(Items.RAW_IRON, 64));
@@ -86,9 +85,9 @@ public final class BulkGameTests {
         var second = furnace(helper, 1, Blocks.FURNACE);
         var third = furnace(helper, 2, Blocks.BLAST_FURNACE);
         ItemStack a = new ItemStack(Items.RAW_IRON, 8);
-        a.set(DataComponents.CUSTOM_NAME, Component.literal("a"));
+        a.setHoverName(Component.literal("a"));
         ItemStack b = new ItemStack(Items.RAW_IRON, 8);
-        b.set(DataComponents.CUSTOM_NAME, Component.literal("b"));
+        b.setHoverName(Component.literal("b"));
         first.setItem(0, a.copyWithCount(1));
         second.setItem(0, b.copyWithCount(1));
         third.setItem(0, new ItemStack(Items.RAW_GOLD, 1));
@@ -103,8 +102,8 @@ public final class BulkGameTests {
         bulk(helper, player, 3, 15);
         helper.assertTrue(first.getItem(0).getCount() == 9 && second.getItem(0).getCount() == 9 && third.getItem(0).getCount() == 5
                 && ItemStack.isSameItemSameTags(first.getItem(0), expectedA)
-                && first.getItem(0).get(DataComponents.CUSTOM_NAME).getString().equals("a")
-                && second.getItem(0).get(DataComponents.CUSTOM_NAME).getString().equals("b"), "live slot contents and distinct components preserved");
+                && first.getItem(0).getHoverName().getString().equals("a")
+                && second.getItem(0).getHoverName().getString().equals("b"), "live slot contents and distinct components preserved");
         helper.assertTrue(player.getInventory().items.stream().allMatch(ItemStack::isEmpty), "exactly 20 live selected items transferred");
         result(helper, player, 20, 3, 3);
         helper.succeed();

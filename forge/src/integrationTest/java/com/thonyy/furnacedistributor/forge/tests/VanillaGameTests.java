@@ -4,7 +4,6 @@ import com.thonyy.furnacedistributor.config.ServerConfig;
 import com.thonyy.furnacedistributor.furnace.FurnaceAccessRegistry;
 import com.thonyy.furnacedistributor.logic.*;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.component.DataComponents;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
@@ -12,11 +11,11 @@ import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.crafting.RecipeType;
-import net.minecraft.world.item.crafting.SingleRecipeInput;
+import net.minecraft.world.SimpleContainer;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.entity.AbstractFurnaceBlockEntity;
-import net.neoforged.fml.ModList;
+import net.minecraftforge.fml.ModList;
 
 public class VanillaGameTests {
     static final String NAMESPACE = "furnacedistributor_tests";
@@ -29,11 +28,28 @@ public class VanillaGameTests {
         ServerConfig.get().collectExperience = true;
         ServerConfig.get().enableBulkDistribution = true;
         ServerConfig.get().maxBulkSlots = 36;
-        ServerPlayer player = helper.makeMockServerPlayerInLevel();
+        ServerPlayer player = mockPlayer(helper);
         BlockPos pos = helper.absolutePos(FIRST);
         player.setPos(pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5);
         player.getInventory().items.set(0, stack);
-        player.getInventory().setSelectedSlot(0);
+        player.getInventory().selected = 0;
+        return player;
+    }
+
+    /**
+     * Same as {@link GameTestHelper#makeMockServerPlayerInLevel()}, plus the embedded channel it lacks in 1.20.1:
+     * Forge's login hooks read the connection's pipeline, which is null for a bare {@code Connection}.
+     */
+    static ServerPlayer mockPlayer(GameTestHelper helper) {
+        var level = helper.getLevel();
+        ServerPlayer player = new ServerPlayer(level.getServer(), level,
+                new com.mojang.authlib.GameProfile(java.util.UUID.randomUUID(), "test-mock-player")) {
+            @Override public boolean isSpectator() { return false; }
+            @Override public boolean isCreative() { return true; }
+        };
+        var connection = new net.minecraft.network.Connection(net.minecraft.network.protocol.PacketFlow.SERVERBOUND);
+        new io.netty.channel.embedded.EmbeddedChannel(connection);
+        level.getServer().getPlayerList().placeNewPlayer(connection, player);
         return player;
     }
 
@@ -46,25 +62,23 @@ public class VanillaGameTests {
     }
     static AbstractFurnaceBlockEntity furnace(GameTestHelper helper, int index, Block block) {
         helper.setBlock(FIRST.offset(index, 0, 0), block);
-        return helper.getBlockEntity(FIRST.offset(index, 0, 0), AbstractFurnaceBlockEntity.class);
+        return ((AbstractFurnaceBlockEntity) helper.getBlockEntity(FIRST.offset(index, 0, 0)));
     }
 
     private static int experience(GameTestHelper helper) {
-        return helper.getEntities(net.minecraft.world.entity.EntityTypes.EXPERIENCE_ORB, FIRST, 8).stream()
+        return helper.getEntities(net.minecraft.world.entity.EntityType.EXPERIENCE_ORB, FIRST, 8).stream()
                 .mapToInt(orb -> orb.getValue() * orbCount(orb)).sum();
     }
 
     private static int orbCount(net.minecraft.world.entity.ExperienceOrb orb) {
-        var output = net.minecraft.world.level.storage.TagValueOutput.createWithoutContext(net.minecraft.util.ProblemReporter.DISCARDING);
-        orb.saveWithoutId(output);
-        return output.buildResult().getIntOr("Count", 1);
+        var tag = orb.saveWithoutId(new net.minecraft.nbt.CompoundTag());
+        return tag.contains("Count") ? tag.getInt("Count") : 1;
     }
 
     static void lock(GameTestHelper helper, AbstractFurnaceBlockEntity furnace) {
-        var predicate = net.minecraft.advancements.predicates.ItemPredicate.Builder.item()
-                .of(helper.getLevel().registryAccess().lookupOrThrow(net.minecraft.core.registries.Registries.ITEM), Items.TRIPWIRE_HOOK).build();
-        furnace.applyComponents(net.minecraft.core.component.DataComponentMap.EMPTY,
-                net.minecraft.core.component.DataComponentPatch.builder().set(DataComponents.LOCK, new net.minecraft.world.LockCode(predicate)).build());
+        var tag = furnace.saveWithoutMetadata();
+        tag.putString("Lock", "regression key");
+        furnace.load(tag);
     }
 
     public static void startupAndVanilla128(GameTestHelper helper) {
@@ -117,12 +131,12 @@ public class VanillaGameTests {
         helper.assertTrue(a.getItem(0).getCount() == 64 && player.getMainHandItem().getCount() == 32
                 && c.getItem(0).is(Items.IRON_ORE), "partial/full/incompatible inputs");
         ItemStack named = new ItemStack(Items.COBBLESTONE, 8);
-        named.set(DataComponents.CUSTOM_NAME, Component.literal("preserved"));
+        named.setHoverName(Component.literal("preserved"));
         a.clearContent(); b.clearContent();
         player.getInventory().items.set(0, named);
         distribute(helper, player, 3);
         helper.assertTrue(a.getItem(0).getCount() == 4 && b.getItem(0).getCount() == 4
-                && a.getItem(0).has(DataComponents.CUSTOM_NAME), "component copies");
+                && a.getItem(0).hasCustomHoverName(), "component copies");
         a.getItem(0).shrink(1);
         helper.assertTrue(b.getItem(0).getCount() == 4, "independent mutable stacks");
         player.getInventory().items.set(0, new ItemStack(Items.COAL, 12));
@@ -133,8 +147,8 @@ public class VanillaGameTests {
 
     public static void collectionFullPartialAndXp(GameTestHelper helper) {
         var furnace = furnace(helper, 0, Blocks.FURNACE);
-        var recipe = helper.getLevel().recipeAccess().getRecipeFor(RecipeType.SMELTING,
-                new SingleRecipeInput(new ItemStack(Items.RAW_IRON)), helper.getLevel()).orElseThrow();
+        var recipe = helper.getLevel().getRecipeManager().getRecipeFor(RecipeType.SMELTING,
+                new SimpleContainer(new ItemStack(Items.RAW_IRON)), helper.getLevel()).orElseThrow();
         furnace.setRecipeUsed(recipe);
         // Two iron recipes guarantee at least one XP; one recipe can legitimately round down to zero.
         furnace.setRecipeUsed(recipe);
@@ -142,11 +156,11 @@ public class VanillaGameTests {
         ServerPlayer player = player(helper, ItemStack.EMPTY);
         for (int i = 0; i < player.getInventory().items.size(); i++) player.getInventory().items.set(i, new ItemStack(Items.STONE, 64));
         collect(helper, player, 1);
-        helper.assertTrue(furnace.getItem(2).getCount() == 10 && helper.getEntities(net.minecraft.world.entity.EntityTypes.EXPERIENCE_ORB, FIRST, 8).isEmpty(), "full: no loss or XP");
+        helper.assertTrue(furnace.getItem(2).getCount() == 10 && helper.getEntities(net.minecraft.world.entity.EntityType.EXPERIENCE_ORB, FIRST, 8).isEmpty(), "full: no loss or XP");
         player.getInventory().items.set(1, new ItemStack(Items.IRON_INGOT, 60));
         collect(helper, player, 1);
         helper.assertTrue(furnace.getItem(2).getCount() == 6 && player.getInventory().items.get(1).getCount() == 64, "partial output");
-        helper.assertTrue(!helper.getEntities(net.minecraft.world.entity.EntityTypes.EXPERIENCE_ORB, FIRST, 8).isEmpty(), "vanilla XP delivered");
+        helper.assertTrue(!helper.getEntities(net.minecraft.world.entity.EntityType.EXPERIENCE_ORB, FIRST, 8).isEmpty(), "vanilla XP delivered");
         int experience = experience(helper);
         player.getInventory().items.set(1, ItemStack.EMPTY);
         collect(helper, player, 1);
@@ -249,15 +263,15 @@ public class VanillaGameTests {
                     && player.getMainHandItem().getCount() == 16, "second lock rejects all distribution before any debit");
             first.setItem(2, new ItemStack(Items.IRON_INGOT, 10));
             second.setItem(2, new ItemStack(Items.IRON_INGOT, 5));
-            var recipe = helper.getLevel().recipeAccess().getRecipeFor(RecipeType.SMELTING,
-                    new SingleRecipeInput(new ItemStack(Items.RAW_IRON)), helper.getLevel()).orElseThrow();
+            var recipe = helper.getLevel().getRecipeManager().getRecipeFor(RecipeType.SMELTING,
+                    new SimpleContainer(new ItemStack(Items.RAW_IRON)), helper.getLevel()).orElseThrow();
             first.setRecipeUsed(recipe);
             first.setRecipeUsed(recipe);
             collect(helper, player, 2);
             helper.assertTrue(first.getItem(2).getCount() == 10 && second.getItem(2).getCount() == 5
                     && player.getInventory().items.stream().noneMatch(stack -> stack.is(Items.IRON_INGOT))
                     && player.getMainHandItem().getCount() == 16
-                    && helper.getEntities(net.minecraft.world.entity.EntityTypes.EXPERIENCE_ORB, FIRST, 8).isEmpty(),
+                    && helper.getEntities(net.minecraft.world.entity.EntityType.EXPERIENCE_ORB, FIRST, 8).isEmpty(),
                     "second lock rejects all collection and XP before any extraction");
         } finally {
             ServerConfig.get().allowPartialDistribution = partial;
@@ -299,7 +313,7 @@ public class VanillaGameTests {
         for (int i = 0; i < 64; i++) {
             var pos = FIRST.offset(i % 4, i / 16, i / 4 % 4);
             helper.setBlock(pos, Blocks.FURNACE);
-            var furnace = helper.getBlockEntity(pos, AbstractFurnaceBlockEntity.class);
+            var furnace = ((AbstractFurnaceBlockEntity) helper.getBlockEntity(pos));
             if (i >= 4) furnace.setItem(1, new ItemStack(Items.COAL, 64));
             furnaces.add(furnace);
         }
@@ -343,7 +357,7 @@ public class VanillaGameTests {
                     && lastFeedback(player).getSiblings().isEmpty() && player.getMainHandItem().isEmpty(),
                     "six eligible destinations without items are never labelled full or incompatible");
             int stored = 0;
-            for (int i = 0; i < 8; i++) stored += helper.getBlockEntity(FIRST.offset(i, 0, 0), AbstractFurnaceBlockEntity.class).getItem(0).getCount();
+            for (int i = 0; i < 8; i++) stored += ((AbstractFurnaceBlockEntity) helper.getBlockEntity(FIRST.offset(i, 0, 0))).getItem(0).getCount();
             helper.assertTrue(stored == 2, "feedback matches actual inventory credit");
         } finally {
             ServerConfig.get().allowPartialDistribution = false;

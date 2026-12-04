@@ -5,7 +5,6 @@ import com.thonyy.furnacedistributor.logic.CollectionManager;
 import com.thonyy.furnacedistributor.logic.DistributionManager;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.core.component.DataComponents;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.network.chat.contents.TranslatableContents;
 import net.minecraft.server.level.ServerPlayer;
@@ -26,7 +25,7 @@ public final class ChestGameTests {
 
     static ChestBlockEntity chest(GameTestHelper helper, BlockPos pos) {
         helper.setBlock(pos, Blocks.CHEST);
-        return helper.getBlockEntity(pos, ChestBlockEntity.class);
+        return ((ChestBlockEntity) helper.getBlockEntity(pos));
     }
 
     static String key(ServerPlayer player) {
@@ -43,10 +42,9 @@ public final class ChestGameTests {
     }
 
     static void lockContainer(GameTestHelper helper, BaseContainerBlockEntity container) {
-        var predicate = net.minecraft.advancements.predicates.ItemPredicate.Builder.item()
-                .of(helper.getLevel().registryAccess().lookupOrThrow(net.minecraft.core.registries.Registries.ITEM), Items.TRIPWIRE_HOOK).build();
-        container.applyComponents(net.minecraft.core.component.DataComponentMap.EMPTY,
-                net.minecraft.core.component.DataComponentPatch.builder().set(DataComponents.LOCK, new net.minecraft.world.LockCode(predicate)).build());
+        var tag = container.saveWithoutMetadata();
+        tag.putString("Lock", "regression key");
+        container.load(tag);
     }
 
     public static void collectIntoChestOverflowAndFull(GameTestHelper helper) {
@@ -136,7 +134,7 @@ public final class ChestGameTests {
                 .setValue(ChestBlock.TYPE, ChestType.LEFT));
         helper.setBlock(right, Blocks.CHEST.defaultBlockState().setValue(ChestBlock.FACING, Direction.NORTH)
                 .setValue(ChestBlock.TYPE, ChestType.RIGHT));
-        var other = helper.getBlockEntity(right, ChestBlockEntity.class);
+        var other = ((ChestBlockEntity) helper.getBlockEntity(right));
         other.setItem(3, new ItemStack(Items.RAW_GOLD, 8));
         ServerPlayer player = player(helper, ItemStack.EMPTY);
         supply(helper, player, 1, CHEST);

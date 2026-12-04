@@ -102,6 +102,8 @@ if (providers.gradleProperty('integrationTests').getOrElse('false').toBoolean())
             integrationTest {
                 server()
                 forgeTemplate 'gameTestServer'
+                // Pick the launch.cfg section with --launchTarget forgegametestserveruserdev, not the dedicated server.
+                environment 'gameTestServer'
                 source sourceSets.integrationTest
                 runDir 'build/integration-run'
                 property 'forge.enabledGameTestNamespaces', 'furnacedistributor_tests'

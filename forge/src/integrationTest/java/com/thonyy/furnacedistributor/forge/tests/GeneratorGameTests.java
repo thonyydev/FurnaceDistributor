@@ -3,7 +3,6 @@ package com.thonyy.furnacedistributor.forge.tests;
 import com.thonyy.furnacedistributor.furnace.*;
 import com.thonyy.furnacedistributor.logic.*;
 import ironfurnaces.tileentity.furnaces.BlockIronFurnaceTileBase;
-import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.network.chat.Component;
@@ -24,7 +23,7 @@ import static ironfurnaces.tileentity.furnaces.BlockIronFurnaceTileBase.*;
 /** Actual Iron Furnaces 26.3 / 1.2.0 entities and ticks; never included in production jars. */
 public class GeneratorGameTests {
     private static ItemStack augment(String name) {
-        return new ItemStack(BuiltInRegistries.ITEM.getValue(new ResourceLocation("ironfurnaces", "augment_" + name)));
+        return new ItemStack(BuiltInRegistries.ITEM.get(new ResourceLocation("ironfurnaces", "augment_" + name)));
     }
 
     private static void mode(BlockIronFurnaceTileBase furnace, String name) {
@@ -104,17 +103,17 @@ public class GeneratorGameTests {
     public static void componentsAndLimits(GameTestHelper helper) {
         var furnace = generator(helper, 0, "iron");
         ItemStack named = new ItemStack(Items.COAL, 20);
-        named.set(DataComponents.CUSTOM_NAME, Component.literal("generator fuel"));
-        named.set(DataComponents.MAX_STACK_SIZE, 8);
+        named.setHoverName(Component.literal("generator fuel"));
+        ItemStack expected = named.copy();
         var player = player(helper, named);
         distribute(helper, player, 1);
-        helper.assertTrue(stored(furnace) == 8 && player.getMainHandItem().getCount() == 12
-                && ItemStack.isSameItemSameTags(furnace.getItem(GENERATOR_FUEL), named), "stack component limit and data preserved");
+        helper.assertTrue(stored(furnace) == 20 && player.getMainHandItem().isEmpty()
+                && ItemStack.isSameItemSameTags(furnace.getItem(GENERATOR_FUEL), expected), "named fuel data preserved");
         furnace.getItem(GENERATOR_FUEL).shrink(4);
-        helper.assertTrue(named.getCount() == 12, "source and destination are independent");
+        helper.assertTrue(furnace.getItem(GENERATOR_FUEL) != named, "source and destination are independent");
         player.getInventory().items.set(0, new ItemStack(Items.COAL, 16));
         distribute(helper, player, 1);
-        helper.assertTrue(stored(furnace) == 4 && player.getMainHandItem().getCount() == 16, "components prevent mixing");
+        helper.assertTrue(stored(furnace) == 16 && player.getMainHandItem().getCount() == 16, "custom names prevent mixing");
         furnace.setItem(GENERATOR_FUEL, ItemStack.EMPTY);
         player.getInventory().items.set(0, new ItemStack(Items.LAVA_BUCKET));
         distribute(helper, player, 1);
@@ -242,7 +241,7 @@ public class GeneratorGameTests {
         furnace.setItem(AUGMENT_RED, ItemStack.EMPTY); tick(furnace);
         var heater = BuiltInRegistries.ITEM.stream().filter(item -> item instanceof ironfurnaces.items.ItemHeater).findFirst().orElseThrow();
         player.getInventory().items.set(0, new ItemStack(heater));
-        helper.assertTrue(isItemFuel(player.getMainHandItem(), furnace.recipeType, furnace.getLevel())
+        helper.assertTrue(isItemFuel(player.getMainHandItem(), furnace.recipeType)
                 && !furnace.canPlaceItem(GENERATOR_FUEL, player.getMainHandItem()), "isItemFuel accepts Heater but Generator Container rejects it");
         distribute(helper, player, 1);
         helper.assertTrue(stored(furnace) == 0 && player.getMainHandItem().getCount() == 1, "no Heater insertion or processing fallback");
@@ -261,7 +260,7 @@ public class GeneratorGameTests {
         helper.assertTrue(FurnaceTransfer.insert(FurnaceAccessRegistry.find(furnace), inputs, 64, source, recipes) == 4
                 && source.getCount() == 60 && stored(furnace) == 64, "changed quantity rechecks capacity");
         furnace.setItem(GENERATOR_FUEL, ItemStack.EMPTY);
-        source.set(DataComponents.CUSTOM_NAME, Component.literal("changed"));
+        source.setHoverName(Component.literal("changed"));
         helper.assertTrue(FurnaceTransfer.insert(FurnaceAccessRegistry.find(furnace), inputs, 64, source, recipes) == 0
                 && source.getCount() == 60 && stored(furnace) == 0, "changed source components cancel old plan");
         ItemStack different = new ItemStack(Items.CHARCOAL, 32);
@@ -280,7 +279,7 @@ public class GeneratorGameTests {
             var entity = entityBlock.newBlockEntity(absolute(helper, 0), block.defaultBlockState());
             if (!(entity instanceof BlockIronFurnaceTileBase)) continue;
             helper.setBlock(FIRST, block);
-            BlockIronFurnaceTileBase furnace = helper.getBlockEntity(FIRST, BlockIronFurnaceTileBase.class);
+            BlockIronFurnaceTileBase furnace = ((BlockIronFurnaceTileBase) helper.getBlockEntity(FIRST));
             mode(furnace, "generator");
             var player = player(helper, new ItemStack(Items.COAL, 64));
             distribute(helper, player, 1);
@@ -320,18 +319,18 @@ public class GeneratorGameTests {
         var furnace = generator(helper, 0, "diamond");
         var player = player(helper, new ItemStack(Items.COAL, 8));
         distribute(helper, player, 1);
-        helper.assertTrue(furnace.recipes.isEmpty() && helper.getEntities(net.minecraft.world.entity.EntityTypes.EXPERIENCE_ORB, FIRST, 8).isEmpty(), "inserting fuel grants no XP");
+        helper.assertTrue(furnace.recipes.isEmpty() && helper.getEntities(net.minecraft.world.entity.EntityType.EXPERIENCE_ORB, FIRST, 8).isEmpty(), "inserting fuel grants no XP");
         tick(furnace);
         helper.assertTrue(stored(furnace) == 7 && furnace.getEnergy() > 0 && furnace.recipes.isEmpty(), "real fuel consumption produces FE only");
         collect(helper, player, 1); collect(helper, player, 1);
         helper.assertTrue(stored(furnace) == 7 && player.getInventory().isEmpty()
                 && Arrays.stream(FurnaceAccessRegistry.find(furnace).access().outputSlots(furnace)).allMatch(slot -> furnace.getItem(slot).isEmpty())
-                && helper.getEntities(net.minecraft.world.entity.EntityTypes.EXPERIENCE_ORB, FIRST, 8).isEmpty(), "no output, fuel collection or XP");
-        var recipe = helper.getLevel().recipeAccess().getRecipeFor(RecipeType.SMELTING,
-                new net.minecraft.world.item.crafting.SingleRecipeInput(new ItemStack(Items.RAW_IRON)), helper.getLevel()).orElseThrow();
+                && helper.getEntities(net.minecraft.world.entity.EntityType.EXPERIENCE_ORB, FIRST, 8).isEmpty(), "no output, fuel collection or XP");
+        var recipe = helper.getLevel().getRecipeManager().getRecipeFor(RecipeType.SMELTING,
+                new net.minecraft.world.SimpleContainer(new ItemStack(Items.RAW_IRON)), helper.getLevel()).orElseThrow();
         furnace.setRecipeUsed(recipe); // A historical cooking ledger must not be unlocked in Generator mode.
         FurnaceAccessRegistry.find(furnace).access().awardExperience(furnace, player);
-        helper.assertTrue(!furnace.recipes.isEmpty() && helper.getEntities(net.minecraft.world.entity.EntityTypes.EXPERIENCE_ORB, FIRST, 8).isEmpty(), "Generator never calls unlockRecipes");
+        helper.assertTrue(!furnace.recipes.isEmpty() && helper.getEntities(net.minecraft.world.entity.EntityType.EXPERIENCE_ORB, FIRST, 8).isEmpty(), "Generator never calls unlockRecipes");
         helper.succeed();
     }
 }
