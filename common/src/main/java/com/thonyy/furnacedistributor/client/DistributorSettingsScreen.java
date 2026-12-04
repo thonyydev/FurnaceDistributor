@@ -2,7 +2,7 @@ package com.thonyy.furnacedistributor.client;
 
 import com.thonyy.furnacedistributor.feedback.PlayerFeedback;
 import net.minecraft.ChatFormatting;
-import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.client.gui.screens.Screen;
@@ -88,7 +88,7 @@ public final class DistributorSettingsScreen extends Screen {
         if (!ClientConfig.save()) {
             saveFailed = true;
             rebuildWidgets();
-            minecraft.getNarrator().saySystemNow(Component.translatable("config.furnacedistributor.save_error"));
+            minecraft.getNarrator().sayNow(Component.translatable("config.furnacedistributor.save_error"));
             return;
         }
         closeHandled = true;
@@ -110,11 +110,12 @@ public final class DistributorSettingsScreen extends Screen {
     }
 
     @Override
-    public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
-        super.extractRenderState(graphics, mouseX, mouseY, partialTick);
-        graphics.centeredText(font, title, width / 2, Math.max(8, height / 2 - 128), 0xFFFFFFFF);
+    public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
+        renderBackground(graphics);
+        super.render(graphics, mouseX, mouseY, partialTick);
+        graphics.drawCenteredString(font, title, width / 2, Math.max(8, height / 2 - 128), 0xFFFFFFFF);
         if (saveFailed) {
-            graphics.textWithWordWrap(font, Component.translatable("config.furnacedistributor.save_error"),
+            graphics.drawWordWrap(font, Component.translatable("config.furnacedistributor.save_error"),
                     width / 2 - 150, Math.max(24, height / 2 - 100) + 184, 300, 0xFFFF5555);
         }
     }

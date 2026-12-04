@@ -11,7 +11,7 @@ public final class KeyBindings {
     public static final KeyMapping DISTRIBUTE_KEY =
             new KeyMapping(
                     "key.furnacedistributor.distribute",
-                    InputConstants.Type.KEYBOARD,
+                    InputConstants.Type.KEYSYM,
                     InputConstants.KEY_R,
                     CATEGORY
             );
@@ -19,7 +19,7 @@ public final class KeyBindings {
     public static final KeyMapping COLLECT_KEY =
             new KeyMapping(
                     "key.furnacedistributor.collect",
-                    InputConstants.Type.KEYBOARD,
+                    InputConstants.Type.KEYSYM,
                     InputConstants.KEY_C,
                     CATEGORY
             );
@@ -27,26 +27,26 @@ public final class KeyBindings {
     public static final KeyMapping CANCEL_KEY =
             new KeyMapping(
                     "key.furnacedistributor.cancel",
-                    InputConstants.Type.KEYBOARD,
+                    InputConstants.Type.KEYSYM,
                     InputConstants.KEY_X,
                     CATEGORY
             );
 
     public static final KeyMapping SETTINGS_KEY = new KeyMapping(
-            "key.furnacedistributor.settings", InputConstants.Type.KEYBOARD,
+            "key.furnacedistributor.settings", InputConstants.Type.KEYSYM,
             InputConstants.UNKNOWN.getValue(), CATEGORY);
 
     public static final KeyMapping BULK_KEY = new KeyMapping(
-            "key.furnacedistributor.bulk", InputConstants.Type.KEYBOARD, InputConstants.KEY_B, CATEGORY);
+            "key.furnacedistributor.bulk", InputConstants.Type.KEYSYM, InputConstants.KEY_B, CATEGORY);
 
     public static final KeyMapping LINK_CHEST_KEY = new KeyMapping(
-            "key.furnacedistributor.link_chest", InputConstants.Type.KEYBOARD, InputConstants.UNKNOWN.getValue(), CATEGORY);
+            "key.furnacedistributor.link_chest", InputConstants.Type.KEYSYM, InputConstants.UNKNOWN.getValue(), CATEGORY);
 
     public static final KeyMapping SUPPLY_CHEST_KEY = new KeyMapping(
-            "key.furnacedistributor.supply_chest", InputConstants.Type.KEYBOARD, InputConstants.UNKNOWN.getValue(), CATEGORY);
+            "key.furnacedistributor.supply_chest", InputConstants.Type.KEYSYM, InputConstants.UNKNOWN.getValue(), CATEGORY);
 
     public static final KeyMapping AREAS_KEY = new KeyMapping(
-            "key.furnacedistributor.areas", InputConstants.Type.KEYBOARD, InputConstants.UNKNOWN.getValue(), CATEGORY);
+            "key.furnacedistributor.areas", InputConstants.Type.KEYSYM, InputConstants.UNKNOWN.getValue(), CATEGORY);
 
     public static void register() {
         KeyMappingRegistry.register(DISTRIBUTE_KEY);

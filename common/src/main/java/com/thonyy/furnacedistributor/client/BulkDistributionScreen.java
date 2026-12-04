@@ -7,7 +7,7 @@ import com.thonyy.furnacedistributor.network.BulkDistributePacket;
 import com.thonyy.furnacedistributor.network.ModNetworking;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.core.BlockPos;
@@ -25,6 +25,7 @@ public final class BulkDistributionScreen extends net.minecraft.client.gui.scree
     private final SlotButton[] slots = new SlotButton[InventorySelection.SLOTS];
     private final UiTransition entrance = new UiTransition();
     private long selected;
+    private ItemStack tooltip = ItemStack.EMPTY;
     private int anchor = -1;
     private int furnaceCount;
     private int left;
@@ -149,17 +150,20 @@ public final class BulkDistributionScreen extends net.minecraft.client.gui.scree
 
     @Override public boolean isPauseScreen() { return false; }
 
-    @Override public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
+    @Override public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
+        renderBackground(graphics);
+        tooltip = ItemStack.EMPTY;
         float alpha = entrance.update(1, Util.getMillis(), ClientConfig.get().enableUiAnimations ? 180 : 0, true);
         graphics.fill(left, top, left + panelWidth, top + panelHeight, Colors.multiplyAlpha(0xE0202020, alpha));
         graphics.fill(left, top, left + 2, top + panelHeight, Colors.multiplyAlpha(0xFF55FF55, alpha));
-        graphics.centeredText(font, title, width / 2, top + 8, 0xFFFFFFFF);
-        graphics.textWithWordWrap(font, summary, left + 8, top + 23, panelWidth - 16, 0xFFDDDDDD);
-        graphics.textWithWordWrap(font, Component.translatable("bulk.furnacedistributor.hint"),
+        graphics.drawCenteredString(font, title, width / 2, top + 8, 0xFFFFFFFF);
+        graphics.drawWordWrap(font, summary, left + 8, top + 23, panelWidth - 16, 0xFFDDDDDD);
+        graphics.drawWordWrap(font, Component.translatable("bulk.furnacedistributor.hint"),
                 left + 8, top + 44, panelWidth - 16, 0xFFAAAAAA);
-        if (!confirm.active) graphics.centeredText(font, Component.translatable("bulk.furnacedistributor.no_selection"),
+        if (!confirm.active) graphics.drawCenteredString(font, Component.translatable("bulk.furnacedistributor.no_selection"),
                 width / 2, top + panelHeight - 13, 0xFFAAAAAA);
-        super.extractRenderState(graphics, mouseX, mouseY, partialTick);
+        super.render(graphics, mouseX, mouseY, partialTick);
+        if (!tooltip.isEmpty()) graphics.renderTooltip(font, tooltip, mouseX, mouseY);
     }
 
     private final class SlotButton extends Button {
@@ -176,15 +180,16 @@ public final class BulkDistributionScreen extends net.minecraft.client.gui.scree
             }, DEFAULT_NARRATION);
         }
 
-        @Override protected void extractContents(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
-            extractDefaultSprite(graphics);
+        @Override protected void renderWidget(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
+            super.renderWidget(graphics, mouseX, mouseY, partialTick);
             float alpha = highlight.update(chosen ? 1 : 0, Util.getMillis(), ClientConfig.get().enableUiAnimations ? 160 : 0, false);
             if (alpha > 0) graphics.fill(getX() + 1, getY() + 1, getX() + 19, getY() + 19,
                     Colors.multiplyAlpha(0x8055FF55, alpha));
             if (!stack.isEmpty()) {
-                graphics.item(stack, getX() + 2, getY() + 2);
-                graphics.itemDecorations(font, stack, getX() + 2, getY() + 2);
-                if (isHovered() || isFocused()) graphics.setTooltipForNextFrame(font, stack, mouseX, mouseY);
+                graphics.renderItem(stack, getX() + 2, getY() + 2);
+                graphics.renderItemDecorations(font, stack, getX() + 2, getY() + 2);
+                // Drawn by the screen after all widgets, so later slots never cover it.
+                if (isHovered()) tooltip = stack;
             }
             // A persistent corner mark makes selection clear even when motion is disabled or just starting.
             if (chosen) graphics.fill(getX() + 1, getY() + 1, getX() + 4, getY() + 4, 0xFF55FF55);

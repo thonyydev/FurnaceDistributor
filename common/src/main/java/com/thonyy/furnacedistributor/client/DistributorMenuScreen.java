@@ -1,7 +1,7 @@
 package com.thonyy.furnacedistributor.client;
 
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.client.gui.screens.Screen;
@@ -109,12 +109,13 @@ public final class DistributorMenuScreen extends Screen {
 
     @Override public boolean isPauseScreen() { return false; }
 
-    @Override public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
+    @Override public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
+        renderBackground(graphics);
         float alpha = entrance.update(1, Util.getMillis(), ClientConfig.get().enableUiAnimations ? 180 : 0, true);
         graphics.fill(left, top, left + panelWidth, top + panelHeight, Colors.multiplyAlpha(0xE0202020, alpha));
         graphics.fill(left, top, left + 2, top + panelHeight, Colors.multiplyAlpha(0xFF55FFFF, alpha));
-        graphics.centeredText(font, title, width / 2, top + 8, 0xFFFFFFFF);
-        graphics.textWithWordWrap(font, summary(), left + 8, top + 22, panelWidth - 16, 0xFFDDDDDD);
-        super.extractRenderState(graphics, mouseX, mouseY, partialTick);
+        graphics.drawCenteredString(font, title, width / 2, top + 8, 0xFFFFFFFF);
+        graphics.drawWordWrap(font, summary(), left + 8, top + 22, panelWidth - 16, 0xFFDDDDDD);
+        super.render(graphics, mouseX, mouseY, partialTick);
     }
 }
