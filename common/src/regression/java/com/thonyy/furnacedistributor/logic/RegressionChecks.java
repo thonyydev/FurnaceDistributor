@@ -522,20 +522,32 @@ public final class RegressionChecks {
 
     private static void distributionActionBarTarget() throws Exception {
         var target = new org.objectweb.asm.tree.ClassNode();
-        try (var input = RegressionChecks.class.getClassLoader().getResourceAsStream("net/minecraft/client/gui/Hud.class")) {
+        try (var input = RegressionChecks.class.getClassLoader().getResourceAsStream("net/minecraft/client/gui/Gui.class")) {
             new org.objectweb.asm.ClassReader(input).accept(target, 0);
         }
-        var method = target.methods.stream().filter(value -> value.name.equals("extractOverlayMessage")
-                && value.desc.equals("(Lnet/minecraft/client/gui/GuiGraphicsExtractor;Lnet/minecraft/client/DeltaTracker;)V"))
-                .findFirst().orElseThrow();
-        int calls = 0;
+        var method = target.methods.stream().filter(value -> value.name.equals("render")
+                && value.desc.equals("(Lnet/minecraft/client/gui/GuiGraphics;F)V")).findFirst().orElseThrow();
+        // The mixin redirects ordinal 0 of each call; both must belong to the overlay (Action Bar) message.
+        int backdrop = -1, text = -1, lastOverlayRead = -1, index = 0;
+        boolean textReadsOverlay = false;
         for (var instruction : method.instructions) {
-            if (instruction instanceof org.objectweb.asm.tree.MethodInsnNode call
-                    && call.owner.equals("net/minecraft/client/gui/GuiGraphicsExtractor") && call.name.equals("textWithBackdrop")
-                    && call.desc.equals("(Lnet/minecraft/client/gui/Font;Lnet/minecraft/network/chat/Component;IIII)V")) calls++;
+            if (instruction instanceof org.objectweb.asm.tree.FieldInsnNode field && field.name.equals("overlayMessageString")) {
+                lastOverlayRead = index;
+            } else if (instruction instanceof org.objectweb.asm.tree.MethodInsnNode call) {
+                if (backdrop < 0 && call.name.equals("drawBackdrop")) {
+                    backdrop = index;
+                    check(lastOverlayRead >= 0 && index - lastOverlayRead < 16, "first backdrop measures the Action Bar message");
+                } else if (text < 0 && call.name.equals("drawString")
+                        && call.desc.equals("(Lnet/minecraft/client/gui/Font;Lnet/minecraft/network/chat/Component;III)I")) {
+                    text = index;
+                    textReadsOverlay = lastOverlayRead > backdrop && index - lastOverlayRead < 16;
+                }
+            }
+            index++;
         }
-        check(calls == 1, "Action Bar mixin invocation matches the actual Minecraft 26.3 bytecode");
-        var isResult = com.thonyy.furnacedistributor.mixin.DistributionActionBarMixin.class
+        check(backdrop >= 0 && text > backdrop && textReadsOverlay,
+                "Action Bar mixin ordinals match the actual Minecraft 1.20.1 bytecode");
+        var isResult = com.thonyy.furnacedistributor.client.ActionBarLines.class
                 .getDeclaredMethod("isDistributionResult", Component.class);
         isResult.setAccessible(true);
         check((boolean) isResult.invoke(null, Component.translatable("message.furnacedistributor.distributed_items", 64, 4, 64))

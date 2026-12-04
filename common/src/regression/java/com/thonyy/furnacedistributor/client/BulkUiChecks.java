@@ -51,6 +51,9 @@ public final class BulkUiChecks {
                     for (int[] size : new int[][]{{320, 240}, {360, 240}, {854, 480}}) {
                         var screen = constructor.newInstance(mc, BlockPos.ZERO, BlockPos.ZERO, 32);
                         screen.width = size[0]; screen.height = size[1];
+                        // 1.20.1 assigns these in Screen.init(Minecraft, int, int), which also starts narration.
+                        set(net.minecraft.client.gui.screens.Screen.class, screen, "minecraft", mc);
+                        set(net.minecraft.client.gui.screens.Screen.class, screen, "font", UiAnimationChecks.FONT);
                         screen.init();
                         int left = (int) get(screen, "left"), top = (int) get(screen, "top");
                         int width = (int) get(screen, "panelWidth"), height = (int) get(screen, "panelHeight");
@@ -70,7 +73,10 @@ public final class BulkUiChecks {
             named.setHoverName(Component.literal("separate"));
             inventory.setItem(1, named);
             var screen = constructor.newInstance(mc, BlockPos.ZERO, BlockPos.ZERO, 32);
-            screen.width = 320; screen.height = 240; screen.init();
+            screen.width = 320; screen.height = 240;
+            set(net.minecraft.client.gui.screens.Screen.class, screen, "minecraft", mc);
+            set(net.minecraft.client.gui.screens.Screen.class, screen, "font", UiAnimationChecks.FONT);
+            screen.init();
             Button[] slots = (Button[]) get(screen, "slots");
             Button confirm = (Button) get(screen, "confirm");
             check(!confirm.active && !slots[35].active, "empty selection cannot submit; empty slots disabled");
