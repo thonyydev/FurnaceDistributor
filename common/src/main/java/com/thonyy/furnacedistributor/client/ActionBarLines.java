@@ -16,7 +16,12 @@ public final class ActionBarLines {
     public static List<Component> wrap(Font font, Component message, int screenWidth) {
         int available = Math.max(1, screenWidth - 40);
         if (message == null || !isDistributionResult(message) || font.width(message) <= available) return null;
-        return font.getSplitter().splitLines(message, available, Style.EMPTY).stream().<Component>map(part -> {
+        return lines(font, message, available);
+    }
+
+    /** Splits {@code message} into styled lines no wider than {@code width}. */
+    static List<Component> lines(Font font, Component message, int width) {
+        return font.getSplitter().splitLines(message, width, Style.EMPTY).stream().<Component>map(part -> {
             var line = Component.empty();
             part.visit((style, text) -> {
                 line.append(Component.literal(text).setStyle(style));

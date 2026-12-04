@@ -4,8 +4,7 @@ import com.thonyy.furnacedistributor.network.BulkDistributePacket;
 import io.netty.buffer.Unpooled;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.RegistryAccess;
-import net.minecraft.core.component.DataComponents;
-import net.minecraft.network.RegistryFriendlyByteBuf;
+import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -36,13 +35,13 @@ final class BulkChecks {
         check(mask == 1024, "manual selection marks only the chosen slot");
         mask ^= 1L << 10;
         check(mask == 0, "manual deselection");
-        var inventory = new net.minecraft.world.entity.player.Inventory(null, new net.minecraft.world.entity.EntityEquipment());
+        var inventory = new net.minecraft.world.entity.player.Inventory(null);
         var items = inventory.items;
         items.set(0, new ItemStack(Items.RAW_IRON, 64));
         items.set(9, new ItemStack(Items.RAW_IRON, 16));
         items.set(35, new ItemStack(Items.RAW_IRON, 8));
         ItemStack named = new ItemStack(Items.RAW_IRON, 32);
-        named.set(DataComponents.CUSTOM_NAME, Component.literal("different"));
+        named.setHoverName(Component.literal("different"));
         items.set(1, named);
         items.set(10, new ItemStack(Items.RAW_GOLD, 32));
         inventory.setItem(net.minecraft.world.entity.player.Inventory.SLOT_OFFHAND, new ItemStack(Items.RAW_IRON, 64));
@@ -62,7 +61,7 @@ final class BulkChecks {
     }
 
     private static void packets() {
-        var buffer = new RegistryFriendlyByteBuf(Unpooled.buffer(), RegistryAccess.EMPTY);
+        var buffer = new FriendlyByteBuf(Unpooled.buffer());
         try {
             var intent = new BulkDistributePacket(new BlockPos(-30, -64, 10), new BlockPos(32, 200, -4), InventorySelection.ALL,
                     net.minecraft.world.level.Level.OVERWORLD.location());
@@ -94,7 +93,7 @@ final class BulkChecks {
             buffer.writeUtf("Invalid Dimension!");
             boolean rejected = false;
             try { BulkDistributePacket.STREAM_CODEC.decode(buffer); }
-            catch (net.minecraft.IdentifierException expected) { rejected = true; }
+            catch (net.minecraft.ResourceLocationException expected) { rejected = true; }
             check(rejected, "malformed dimension identifier rejected");
         } finally { buffer.release(); }
     }

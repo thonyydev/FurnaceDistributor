@@ -1,11 +1,7 @@
 package com.thonyy.furnacedistributor.client;
 
 import net.minecraft.client.gui.Font;
-import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.client.renderer.state.gui.ColoredRectangleRenderState;
-import net.minecraft.client.renderer.state.gui.GuiElementRenderState;
-import net.minecraft.client.renderer.state.gui.GuiRenderState;
-import net.minecraft.client.renderer.state.gui.GuiTextRenderState;
+import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.FormattedText;
 import net.minecraft.network.chat.Style;
@@ -16,14 +12,11 @@ import java.lang.reflect.Method;
 import java.util.ArrayList;
 import java.util.List;
 
-/** Exercises elapsed time and the real GUI extraction API without a window/GPU. */
+/** Exercises elapsed time and the HUD's real GuiGraphics calls without a window/GPU. */
 public final class UiAnimationChecks {
     private static int checks;
     private static int wraps;
-    static final Font FONT = new Font(new Font.Provider() {
-        @Override public net.minecraft.client.gui.GlyphSource glyphs(net.minecraft.network.chat.FontDescription description) { return null; }
-        @Override public net.minecraft.client.gui.font.glyphs.EffectGlyph effect() { return null; }
-    }) {
+    static final Font FONT = new Font(id -> null, false) {
         private final net.minecraft.client.StringSplitter splitter = new net.minecraft.client.StringSplitter((point, style) -> 6);
         @Override public List<FormattedCharSequence> split(FormattedText text, int width) {
             wraps++;
@@ -77,7 +70,7 @@ public final class UiAnimationChecks {
         Class<?> row = Class.forName(SelectionHud.class.getName() + "$Row");
         var constructor = row.getDeclaredConstructor(Component.class, int.class);
         constructor.setAccessible(true);
-        Method panel = SelectionHud.class.getDeclaredMethod("panel", GuiGraphicsExtractor.class, Font.class,
+        Method panel = SelectionHud.class.getDeclaredMethod("panel", GuiGraphics.class, Font.class,
                 List.class, List.class, long.class, boolean.class);
         panel.setAccessible(true);
         var base = List.of(constructor.newInstance(Component.literal("8 furnaces").withStyle(style -> style.withBold(true)), 0xFFFF55),
@@ -137,7 +130,7 @@ public final class UiAnimationChecks {
             SelectionHud.reset();
             ticks.setInt(null, 5);
             Frame disabled = frame(panel, base, tips, 0, false, 160, 240);
-            for (GuiTextRenderState text : disabled.texts) {
+            for (Text text : disabled.texts) {
                 check(alpha(text) == 255, "disabled animations submit fully opaque final states, including tips");
                 close(text.pose.m21(), 0, "disabled animations have no slide");
             }
@@ -157,61 +150,60 @@ public final class UiAnimationChecks {
     }
 
     private static Frame frame(Method panel, List<?> rows, List<?> tips, long now, boolean animated, int width, int height) throws Exception {
-        Frame state = new Frame();
-        // Vanilla's constructor requires GPU atlases; initialize just the real extraction fields used here.
+        // GuiGraphics' constructor needs a Minecraft instance; the HUD only uses the methods recorded below.
         var access = sun.misc.Unsafe.class.getDeclaredField("theUnsafe");
         access.setAccessible(true);
-        Graphics graphics = (Graphics) ((sun.misc.Unsafe) access.get(null)).allocateInstance(Graphics.class);
+        Frame graphics = (Frame) ((sun.misc.Unsafe) access.get(null)).allocateInstance(Frame.class);
         graphics.width = width;
         graphics.height = height;
-        set(graphics, "pose", new org.joml.Matrix3x2fStack(16));
-        set(graphics, "guiRenderState", state);
-        var scissors = Class.forName(GuiGraphicsExtractor.class.getName() + "$ScissorStack")
-                .getDeclaredConstructor(net.minecraft.client.gui.navigation.ScreenRectangle.class);
-        scissors.setAccessible(true);
-        set(graphics, "scissorStack", scissors.newInstance(new net.minecraft.client.gui.navigation.ScreenRectangle(0, 0, width, height)));
+        graphics.texts = new ArrayList<>();
+        graphics.rectangles = new ArrayList<>();
+        graphics.scissors = new ArrayList<>();
+        var pose = GuiGraphics.class.getDeclaredField("pose");
+        pose.setAccessible(true);
+        pose.set(graphics, new com.mojang.blaze3d.vertex.PoseStack());
         panel.invoke(null, graphics, FONT, rows, tips, now, animated);
-        close(graphics.pose().m21(), 0, "extraction restores the matrix stack");
-        check(graphics.containsPointInScissor(0, 0), "extraction restores the scissor stack");
-        return state;
+        close(graphics.pose().last().pose().m31(), 0, "drawing restores the pose stack");
+        check(graphics.scissors.isEmpty(), "drawing restores the scissor stack");
+        return graphics;
     }
 
-    private static void set(Graphics graphics, String name, Object value) throws Exception {
-        var field = GuiGraphicsExtractor.class.getDeclaredField(name);
-        field.setAccessible(true);
-        field.set(graphics, value);
-    }
+    record Pose(float m21) { }
+    record Scissor(int x0, int y0, int x1, int y1) { int height() { return y1 - y0; } }
+    record Text(FormattedCharSequence text, int color, Pose pose, Scissor scissor) { }
+    record Rectangle(int x0, int y0, int x1, int y1, int col1) { }
 
-    private static final class Graphics extends GuiGraphicsExtractor {
+    /** Records the HUD's draw calls with the pose translation and innermost scissor at that moment. */
+    private static final class Frame extends GuiGraphics {
         int width, height;
-        private Graphics() { super(null, null, 0, 0); }
+        List<Text> texts;
+        List<Rectangle> rectangles;
+        List<Scissor> scissors;
+        private Frame() { super(null, null); }
         @Override public int guiWidth() { return width; }
         @Override public int guiHeight() { return height; }
+        @Override public void fill(int x0, int y0, int x1, int y1, int color) { rectangles.add(new Rectangle(x0, y0, x1, y1, color)); }
+        @Override public void enableScissor(int x0, int y0, int x1, int y1) { scissors.add(new Scissor(x0, y0, x1, y1)); }
+        @Override public void disableScissor() { scissors.remove(scissors.size() - 1); }
+        @Override public int drawString(Font font, FormattedCharSequence text, int x, int y, int color, boolean shadow) {
+            Scissor clip = scissors.isEmpty() ? new Scissor(0, 0, width, height) : scissors.get(scissors.size() - 1);
+            texts.add(new Text(text, color, new Pose(pose().last().pose().m31()), clip));
+            return x + font.width(text);
+        }
     }
 
-    private static int alpha(GuiTextRenderState text) throws Exception {
-        var field = GuiTextRenderState.class.getDeclaredField("color");
-        field.setAccessible(true);
-        return Colors.alpha(field.getInt(text));
+    private static int alpha(Text text) {
+        return Colors.alpha(text.color());
     }
 
-    private static String text(GuiTextRenderState text) throws Exception {
+    private static String text(Text text) {
         StringBuilder contents = new StringBuilder();
-        ((FormattedCharSequence) textField(text)).accept((index, style, point) -> { contents.appendCodePoint(point); return true; });
+        text.text().accept((index, style, point) -> { contents.appendCodePoint(point); return true; });
         return contents.toString();
     }
 
-    private static Object textField(GuiTextRenderState text) throws Exception {
-        var field = GuiTextRenderState.class.getDeclaredField("text");
-        field.setAccessible(true);
-        return field.get(text);
-    }
-
-    private static final class Frame extends GuiRenderState {
-        final List<GuiTextRenderState> texts = new ArrayList<>();
-        final List<ColoredRectangleRenderState> rectangles = new ArrayList<>();
-        @Override public void addText(GuiTextRenderState text) { texts.add(text); }
-        @Override public void addGuiElement(GuiElementRenderState element) { rectangles.add((ColoredRectangleRenderState) element); }
+    private static Object textField(Text text) {
+        return text.text();
     }
 
     private static void close(float value, float expected, String message) { check(Math.abs(value - expected) < 0.0001f, message); }
