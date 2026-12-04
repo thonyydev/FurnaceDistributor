@@ -1,19 +1,19 @@
 package com.thonyy.furnacedistributor.forge.client;
 
-import com.thonyy.furnacedistributor.FurnaceDistributor;
-import com.thonyy.furnacedistributor.client.FurnaceDistributorClient;
 import com.thonyy.furnacedistributor.client.DistributorSettingsScreen;
-import net.neoforged.api.distmarker.Dist;
-import net.neoforged.fml.common.Mod;
-import net.neoforged.fml.ModContainer;
-import net.neoforged.neoforge.client.gui.IConfigScreenFactory;
+import com.thonyy.furnacedistributor.client.FurnaceDistributorClient;
+import net.minecraftforge.client.ConfigScreenHandler;
+import net.minecraftforge.fml.ModLoadingContext;
 
-@Mod(value = FurnaceDistributor.MOD_ID, dist = Dist.CLIENT)
+/** Client-only setup, reached from the mod constructor on the physical client. */
 public final class FurnaceDistributorForgeClient {
 
-    public FurnaceDistributorForgeClient(ModContainer modContainer) {
+    public static void init() {
         FurnaceDistributorClient.init();
-        modContainer.registerExtensionPoint(IConfigScreenFactory.class,
-                (container, parent) -> new DistributorSettingsScreen(parent));
+        ModLoadingContext.get().registerExtensionPoint(ConfigScreenHandler.ConfigScreenFactory.class,
+                () -> new ConfigScreenHandler.ConfigScreenFactory((minecraft, parent) -> new DistributorSettingsScreen(parent)));
+    }
+
+    private FurnaceDistributorForgeClient() {
     }
 }

@@ -25,7 +25,8 @@ subprojects {
     }
 
     if (rootProject.enabled_platforms.split(',').contains(project.name)) {
-        tasks.withType(Jar).configureEach {
+        // AbstractArchiveTask also covers Loom's remapJar, the distributable jar here.
+        tasks.withType(AbstractArchiveTask).configureEach {
             archiveBaseName = "$rootProject.mod_id-$project.name"
             archiveVersion = "$rootProject.mod_version+$rootProject.minecraft_version"
         }

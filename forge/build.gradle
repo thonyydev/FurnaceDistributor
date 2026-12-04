@@ -13,6 +13,7 @@ repositories {
 loom {
     forge {
         mixinConfig 'furnacedistributor.mixins.json'
+        mixinConfig 'furnacedistributor-forge.mixins.json'
     }
 }
 

@@ -12,7 +12,7 @@ import net.minecraft.world.Container;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.entity.BlockEntity;
 
-/** Astryxion Iron Furnaces NeoForge 26.3 / 1.2.0. No tier-specific registry checks or reflection. */
+/** Iron Furnaces for Forge 1.20.1 (4.1.x). No tier-specific registry checks or reflection. */
 public final class IronFurnacesAccess implements FurnaceAccess {
     @Override public boolean supports(BlockEntity entity) { return entity instanceof BlockIronFurnaceTileBase; }
     @Override public Container inventory(BlockEntity entity) { return (BlockIronFurnaceTileBase) entity; }
@@ -27,7 +27,7 @@ public final class IronFurnacesAccess implements FurnaceAccess {
             return BlockIronFurnaceTileBase.FACTORY_INPUT.clone();
         }
         if (!furnace.isFurnace()) return new int[0];
-        boolean fuel = vanillaFuel || BlockIronFurnaceTileBase.isItemFuel(stack, furnace.recipeType, furnace.getLevel());
+        boolean fuel = vanillaFuel || BlockIronFurnaceTileBase.isItemFuel(stack, furnace.recipeType);
         return new int[]{fuel ? BlockIronFurnaceTileBase.FUEL : BlockIronFurnaceTileBase.INPUT};
     }
 
@@ -36,14 +36,14 @@ public final class IronFurnacesAccess implements FurnaceAccess {
         BlockIronFurnaceTileBase furnace = (BlockIronFurnaceTileBase) entity;
         if (!augmentsSynchronized(furnace)) return false;
         if (furnace.isGenerator()) {
-            // The Container contract includes Smoking/Blasting generator rules and NeoForge fuel hooks.
+            // The Container contract includes Smoking/Blasting generator rules and Forge fuel hooks.
             // isItemFuel also accepts ItemHeater, and is therefore not a generator validator.
             return slot == BlockIronFurnaceTileBase.GENERATOR_FUEL && furnace.canPlaceItem(slot, stack);
         }
         boolean active = furnace.isFactory()
                 ? java.util.Arrays.stream(BlockIronFurnaceTileBase.FACTORY_INPUT).anyMatch(input -> input == slot)
                 : furnace.isFurnace() && (slot == BlockIronFurnaceTileBase.INPUT || slot == BlockIronFurnaceTileBase.FUEL);
-        // hasRecipe in Iron caches by Item; also query the recipe manager with the exact components.
+        // hasRecipe in Iron caches by Item; also query the recipe manager with the exact stack.
         return active && (slot == BlockIronFurnaceTileBase.FUEL || recipes.has(furnace.recipeType))
                 && furnace.canPlaceItem(slot, stack);
     }
@@ -55,7 +55,7 @@ public final class IronFurnacesAccess implements FurnaceAccess {
         // SlotIronFurnaceInputGenerator.safeInsert accepts one such fuel: the generator tick replaces
         // the entire fuel stack with its crafting remainder, instead of shrinking one item first.
         return furnace.isGenerator() && slot == BlockIronFurnaceTileBase.GENERATOR_FUEL
-                && stack.getCraftingRemainder() != null ? Math.min(1, limit) : limit;
+                && stack.hasCraftingRemainingItem() ? Math.min(1, limit) : limit;
     }
 
     private static boolean augmentsSynchronized(BlockIronFurnaceTileBase furnace) {
@@ -73,7 +73,7 @@ public final class IronFurnacesAccess implements FurnaceAccess {
         int[] inputs = BlockIronFurnaceTileBase.FACTORY_INPUT;
         int[] outputs = new int[inputs.length + 1];
         outputs[0] = BlockIronFurnaceTileBase.OUTPUT;
-        // The 26.2 and 26.3 ports' canFactorySmelt/factorySmelt/autoFactoryIO still pair input with input + 6.
+        // canFactorySmelt/factorySmelt/autoFactoryIO pair each factory input with input + 6.
         // There is no public FACTORY_OUTPUT or pairing accessor. The offset is the input-array length.
         // Include inactive outputs: a tier/augment change must not strand already produced items.
         for (int i = 0; i < inputs.length; i++) outputs[i + 1] = inputs[i] + inputs.length;
