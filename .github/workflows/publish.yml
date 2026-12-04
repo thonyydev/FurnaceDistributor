@@ -74,5 +74,5 @@ jobs:
           TAG: ${{ github.event.release.tag_name }}
         run: |
           gh release upload "$TAG" \
-            $(ls fabric/build/libs/*.jar neoforge/build/libs/*.jar | grep -v -E -- '-(dev|sources)\.jar$') \
+            $(ls fabric/build/libs/*.jar forge/build/libs/*.jar | grep -v -E -- '-(dev|dev-shadow|sources)\.jar$') \
             --clobber
