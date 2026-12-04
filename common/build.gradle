@@ -26,9 +26,6 @@ tasks.register('regressionTest', JavaExec) {
     mainClass = 'com.thonyy.furnacedistributor.logic.RegressionChecks'
     workingDir = layout.buildDirectory.dir('regression-run').get().asFile
     doFirst { workingDir.mkdirs() }
-    javaLauncher = javaToolchains.launcherFor {
-        languageVersion = JavaLanguageVersion.of(17)
-    }
     args rootProject.projectDir.absolutePath
 }
 

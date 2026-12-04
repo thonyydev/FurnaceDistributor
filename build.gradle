@@ -49,8 +49,9 @@ subprojects {
         mappings loom.officialMojangMappings()
     }
 
+    // Gradle runs on JDK 21 (Loom requires it); --release 17 keeps the bytecode and API usage at Java 17
+    // without needing a separate JDK 17 toolchain on the machine or CI runner.
     java {
-        toolchain.languageVersion = JavaLanguageVersion.of(17)
         withSourcesJar()
 
         sourceCompatibility = JavaVersion.VERSION_17
