@@ -12,8 +12,8 @@ import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
-import net.minecraft.util.Util;
-import net.minecraft.util.ARGB;
+import net.minecraft.Util;
+
 import net.minecraft.world.item.ItemStack;
 
 /** A read-only inventory view: clicks change only the local slot bitset. */
@@ -151,8 +151,8 @@ public final class BulkDistributionScreen extends net.minecraft.client.gui.scree
 
     @Override public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
         float alpha = entrance.update(1, Util.getMillis(), ClientConfig.get().enableUiAnimations ? 180 : 0, true);
-        graphics.fill(left, top, left + panelWidth, top + panelHeight, ARGB.multiplyAlpha(0xE0202020, alpha));
-        graphics.fill(left, top, left + 2, top + panelHeight, ARGB.multiplyAlpha(0xFF55FF55, alpha));
+        graphics.fill(left, top, left + panelWidth, top + panelHeight, Colors.multiplyAlpha(0xE0202020, alpha));
+        graphics.fill(left, top, left + 2, top + panelHeight, Colors.multiplyAlpha(0xFF55FF55, alpha));
         graphics.centeredText(font, title, width / 2, top + 8, 0xFFFFFFFF);
         graphics.textWithWordWrap(font, summary, left + 8, top + 23, panelWidth - 16, 0xFFDDDDDD);
         graphics.textWithWordWrap(font, Component.translatable("bulk.furnacedistributor.hint"),
@@ -180,7 +180,7 @@ public final class BulkDistributionScreen extends net.minecraft.client.gui.scree
             extractDefaultSprite(graphics);
             float alpha = highlight.update(chosen ? 1 : 0, Util.getMillis(), ClientConfig.get().enableUiAnimations ? 160 : 0, false);
             if (alpha > 0) graphics.fill(getX() + 1, getY() + 1, getX() + 19, getY() + 19,
-                    ARGB.multiplyAlpha(0x8055FF55, alpha));
+                    Colors.multiplyAlpha(0x8055FF55, alpha));
             if (!stack.isEmpty()) {
                 graphics.item(stack, getX() + 2, getY() + 2);
                 graphics.itemDecorations(font, stack, getX() + 2, getY() + 2);

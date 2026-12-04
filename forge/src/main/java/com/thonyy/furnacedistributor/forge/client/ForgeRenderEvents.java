@@ -2,25 +2,19 @@ package com.thonyy.furnacedistributor.forge.client;
 
 import com.thonyy.furnacedistributor.FurnaceDistributor;
 import com.thonyy.furnacedistributor.client.RenderHandler;
-import net.neoforged.api.distmarker.Dist;
-import net.neoforged.bus.api.SubscribeEvent;
-import net.neoforged.fml.common.EventBusSubscriber;
-import net.neoforged.neoforge.client.event.ExtractLevelRenderStateEvent;
-import net.neoforged.neoforge.client.event.SubmitCustomGeometryEvent;
+import net.minecraftforge.api.distmarker.Dist;
+import net.minecraftforge.client.event.RenderLevelStageEvent;
+import net.minecraftforge.eventbus.api.SubscribeEvent;
+import net.minecraftforge.fml.common.Mod;
 
-@EventBusSubscriber(
-        modid = FurnaceDistributor.MOD_ID,
-        value = Dist.CLIENT
-)
+@Mod.EventBusSubscriber(modid = FurnaceDistributor.MOD_ID, value = Dist.CLIENT, bus = Mod.EventBusSubscriber.Bus.FORGE)
 public final class ForgeRenderEvents {
 
     @SubscribeEvent
-    public static void onExtractLevel(ExtractLevelRenderStateEvent event) {
-        RenderHandler.extract(event.getCamera(), event.getRenderState(), event.getFrustum());
+    public static void onRenderLevel(RenderLevelStageEvent event) {
+        if (event.getStage() != RenderLevelStageEvent.Stage.AFTER_TRANSLUCENT_BLOCKS) return;
+        RenderHandler.render(event.getPoseStack(), event.getCamera(), event.getFrustum());
     }
-
-    @SubscribeEvent
-    public static void onSubmit(SubmitCustomGeometryEvent event) { RenderHandler.submit(event.getLevelRenderState(), event.getSubmitNodeCollector()); }
 
     private ForgeRenderEvents() {
     }

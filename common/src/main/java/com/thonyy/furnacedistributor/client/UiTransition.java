@@ -1,5 +1,7 @@
 package com.thonyy.furnacedistributor.client;
 
+import net.minecraft.util.Mth;
+
 /** A single GUI property; retargeting starts at its current value, not the previous endpoint. */
 final class UiTransition {
     private float from;

@@ -7,8 +7,8 @@ import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.network.chat.Component;
-import net.minecraft.util.ARGB;
-import net.minecraft.util.Util;
+
+import net.minecraft.Util;
 
 /** The B menu: every action for the current area in one place, so only R, C, X and B need remembering. */
 public final class DistributorMenuScreen extends Screen {
@@ -111,8 +111,8 @@ public final class DistributorMenuScreen extends Screen {
 
     @Override public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
         float alpha = entrance.update(1, Util.getMillis(), ClientConfig.get().enableUiAnimations ? 180 : 0, true);
-        graphics.fill(left, top, left + panelWidth, top + panelHeight, ARGB.multiplyAlpha(0xE0202020, alpha));
-        graphics.fill(left, top, left + 2, top + panelHeight, ARGB.multiplyAlpha(0xFF55FFFF, alpha));
+        graphics.fill(left, top, left + panelWidth, top + panelHeight, Colors.multiplyAlpha(0xE0202020, alpha));
+        graphics.fill(left, top, left + 2, top + panelHeight, Colors.multiplyAlpha(0xFF55FFFF, alpha));
         graphics.centeredText(font, title, width / 2, top + 8, 0xFFFFFFFF);
         graphics.textWithWordWrap(font, summary(), left + 8, top + 22, panelWidth - 16, 0xFFDDDDDD);
         super.extractRenderState(graphics, mouseX, mouseY, partialTick);

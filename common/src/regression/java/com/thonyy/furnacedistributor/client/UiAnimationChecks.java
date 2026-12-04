@@ -9,7 +9,7 @@ import net.minecraft.client.renderer.state.gui.GuiTextRenderState;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.FormattedText;
 import net.minecraft.network.chat.Style;
-import net.minecraft.util.ARGB;
+
 import net.minecraft.util.FormattedCharSequence;
 
 import java.lang.reflect.Method;
@@ -91,9 +91,9 @@ public final class UiAnimationChecks {
             check(frame(panel, base, List.of(), 0, true, 360, 240).texts.isEmpty(), "zero-alpha elements are not submitted");
             Frame halfway = frame(panel, base, List.of(), 90, true, 360, 240);
             close(halfway.texts.get(0).pose.m21(), 0.75f, "six-pixel entry slide follows eased opacity");
-            check(alpha(halfway.texts.get(0)) == ARGB.alpha(ARGB.multiplyAlpha(0xFFFFFFFF, 0.875f)), "text uses actual ARGB alpha");
-            check(halfway.rectangles.get(0).col1() == ARGB.multiplyAlpha(0xB0202020, 0.875f), "backdrop preserves its own base alpha");
-            check(ARGB.alpha(halfway.rectangles.get(1).col1()) == alpha(halfway.texts.get(0)), "stripe and text fade consistently");
+            check(alpha(halfway.texts.get(0)) == Colors.alpha(Colors.multiplyAlpha(0xFFFFFFFF, 0.875f)), "text uses actual ARGB alpha");
+            check(halfway.rectangles.get(0).col1() == Colors.multiplyAlpha(0xB0202020, 0.875f), "backdrop preserves its own base alpha");
+            check(Colors.alpha(halfway.rectangles.get(1).col1()) == alpha(halfway.texts.get(0)), "stripe and text fade consistently");
             int wrapped = wraps;
             Frame visible = frame(panel, base, List.of(), 180, true, 360, 240);
             check(wraps == wrapped, "unchanged content reuses wrapped text");
@@ -192,7 +192,7 @@ public final class UiAnimationChecks {
     private static int alpha(GuiTextRenderState text) throws Exception {
         var field = GuiTextRenderState.class.getDeclaredField("color");
         field.setAccessible(true);
-        return ARGB.alpha(field.getInt(text));
+        return Colors.alpha(field.getInt(text));
     }
 
     private static String text(GuiTextRenderState text) throws Exception {

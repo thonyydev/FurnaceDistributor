@@ -10,8 +10,8 @@ import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.network.chat.Component;
-import net.minecraft.util.ARGB;
-import net.minecraft.util.Util;
+
+import net.minecraft.Util;
 
 import java.util.List;
 
@@ -225,8 +225,8 @@ public final class SavedAreasScreen extends Screen {
 
     @Override public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
         float alpha = entrance.update(1, Util.getMillis(), ClientConfig.get().enableUiAnimations ? 180 : 0, true);
-        graphics.fill(left, top, left + panelWidth, top + panelHeight, ARGB.multiplyAlpha(0xE0202020, alpha));
-        graphics.fill(left, top, left + 2, top + panelHeight, ARGB.multiplyAlpha(0xFFFFAA00, alpha));
+        graphics.fill(left, top, left + panelWidth, top + panelHeight, Colors.multiplyAlpha(0xE0202020, alpha));
+        graphics.fill(left, top, left + 2, top + panelHeight, Colors.multiplyAlpha(0xFFFFAA00, alpha));
         graphics.centeredText(font, title, width / 2, top + 8, 0xFFFFFFFF);
         graphics.textWithWordWrap(font, currentSummary(), left + 8, top + 22, panelWidth - 16, 0xFFDDDDDD);
         if (areas.isEmpty()) {
