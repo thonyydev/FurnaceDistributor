@@ -1,14 +1,14 @@
 package com.thonyy.furnacedistributor.client;
 
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.network.chat.Component;
-import net.minecraft.util.ARGB;
-import net.minecraft.util.Util;
+
+import net.minecraft.Util;
 
 /** The B menu: every action for the current area in one place, so only R, C, X and B need remembering. */
 public final class DistributorMenuScreen extends Screen {
@@ -22,7 +22,7 @@ public final class DistributorMenuScreen extends Screen {
 
     public static void open(Minecraft mc) {
         if (mc.level == null || mc.player == null) return;
-        mc.gui.setScreen(new DistributorMenuScreen(mc.level));
+        mc.setScreen(new DistributorMenuScreen(mc.level));
     }
 
     private DistributorMenuScreen(ClientLevel level) {
@@ -75,7 +75,7 @@ public final class DistributorMenuScreen extends Screen {
                 button -> SavedAreasScreen.open(minecraft, this)).bounds(left + 8, y, inner, 20).build());
         y += ROW;
         addRenderableWidget(Button.builder(Component.translatable("menu.furnacedistributor.settings"),
-                button -> minecraft.gui.setScreen(new DistributorSettingsScreen(this))).bounds(left + 8, y, inner, 20).build());
+                button -> minecraft.setScreen(new DistributorSettingsScreen(this))).bounds(left + 8, y, inner, 20).build());
         y += ROW;
         addRenderableWidget(Button.builder(Component.translatable("gui.done"), button -> onClose())
                 .bounds(width / 2 - 50, y, 100, 20).build());
@@ -87,7 +87,7 @@ public final class DistributorMenuScreen extends Screen {
 
     /** Closes the menu first, so the action's own screen or action-bar feedback is what the player sees. */
     private void run(Runnable action) {
-        minecraft.gui.setScreen(null);
+        minecraft.setScreen(null);
         action.run();
     }
 
@@ -109,12 +109,13 @@ public final class DistributorMenuScreen extends Screen {
 
     @Override public boolean isPauseScreen() { return false; }
 
-    @Override public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
+    @Override public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
+        renderBackground(graphics);
         float alpha = entrance.update(1, Util.getMillis(), ClientConfig.get().enableUiAnimations ? 180 : 0, true);
-        graphics.fill(left, top, left + panelWidth, top + panelHeight, ARGB.multiplyAlpha(0xE0202020, alpha));
-        graphics.fill(left, top, left + 2, top + panelHeight, ARGB.multiplyAlpha(0xFF55FFFF, alpha));
-        graphics.centeredText(font, title, width / 2, top + 8, 0xFFFFFFFF);
-        graphics.textWithWordWrap(font, summary(), left + 8, top + 22, panelWidth - 16, 0xFFDDDDDD);
-        super.extractRenderState(graphics, mouseX, mouseY, partialTick);
+        graphics.fill(left, top, left + panelWidth, top + panelHeight, Colors.multiplyAlpha(0xE0202020, alpha));
+        graphics.fill(left, top, left + 2, top + panelHeight, Colors.multiplyAlpha(0xFF55FFFF, alpha));
+        graphics.drawCenteredString(font, title, width / 2, top + 8, 0xFFFFFFFF);
+        graphics.drawWordWrap(font, summary(), left + 8, top + 22, panelWidth - 16, 0xFFDDDDDD);
+        super.render(graphics, mouseX, mouseY, partialTick);
     }
 }

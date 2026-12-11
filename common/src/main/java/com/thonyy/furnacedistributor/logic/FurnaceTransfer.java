@@ -16,7 +16,7 @@ public final class FurnaceTransfer {
     }
 
     public static int capacity(ItemStack existing, ItemStack offered, int limit) {
-        if (offered.isEmpty() || (!existing.isEmpty() && !ItemStack.isSameItemSameComponents(existing, offered))) return 0;
+        if (offered.isEmpty() || (!existing.isEmpty() && !ItemStack.isSameItemSameTags(existing, offered))) return 0;
         return Math.max(0, Math.min(limit, offered.getMaxStackSize()) - existing.getCount());
     }
 
@@ -52,7 +52,7 @@ public final class FurnaceTransfer {
                 if (entity.isRemoved() || level != null && (!level.hasChunk(entity.getBlockPos().getX() >> 4,
                         entity.getBlockPos().getZ() >> 4) || level.getBlockEntity(entity.getBlockPos()) != entity)) return moved;
                 // Read the live inventory again; changed components invalidate the recipe snapshot.
-                if (source.isEmpty() || !ItemStack.isSameItemSameComponents(inputs.plannedStack(), source)
+                if (source.isEmpty() || !ItemStack.isSameItemSameTags(inputs.plannedStack(), source)
                         || !target.access().canInsert(target.entity(), slot, source, recipes)) continue;
                 ItemStack existing = target.inventory().getItem(slot);
                 int count = Math.min(source.getCount(), Math.min(shares[i],

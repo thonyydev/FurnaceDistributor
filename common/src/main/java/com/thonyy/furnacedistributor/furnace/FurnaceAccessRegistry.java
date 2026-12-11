@@ -18,7 +18,7 @@ public final class FurnaceAccessRegistry {
     /** Platform startup only. Specific integrations take precedence over the vanilla fallback. */
     public static synchronized void register(FurnaceAccess access) {
         List<FurnaceAccess> updated = new ArrayList<>(adapters);
-        updated.addFirst(access);
+        updated.add(0, access);
         adapters = List.copyOf(updated);
         TYPES.clear();
     }

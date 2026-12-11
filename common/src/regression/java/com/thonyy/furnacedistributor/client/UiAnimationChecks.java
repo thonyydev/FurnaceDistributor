@@ -1,29 +1,22 @@
 package com.thonyy.furnacedistributor.client;
 
 import net.minecraft.client.gui.Font;
-import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.client.renderer.state.gui.ColoredRectangleRenderState;
-import net.minecraft.client.renderer.state.gui.GuiElementRenderState;
-import net.minecraft.client.renderer.state.gui.GuiRenderState;
-import net.minecraft.client.renderer.state.gui.GuiTextRenderState;
+import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.FormattedText;
 import net.minecraft.network.chat.Style;
-import net.minecraft.util.ARGB;
+
 import net.minecraft.util.FormattedCharSequence;
 
 import java.lang.reflect.Method;
 import java.util.ArrayList;
 import java.util.List;
 
-/** Exercises elapsed time and the real GUI extraction API without a window/GPU. */
+/** Exercises elapsed time and the HUD's real GuiGraphics calls without a window/GPU. */
 public final class UiAnimationChecks {
     private static int checks;
     private static int wraps;
-    static final Font FONT = new Font(new Font.Provider() {
-        @Override public net.minecraft.client.gui.GlyphSource glyphs(net.minecraft.network.chat.FontDescription description) { return null; }
-        @Override public net.minecraft.client.gui.font.glyphs.EffectGlyph effect() { return null; }
-    }) {
+    static final Font FONT = new Font(id -> null, false) {
         private final net.minecraft.client.StringSplitter splitter = new net.minecraft.client.StringSplitter((point, style) -> 6);
         @Override public List<FormattedCharSequence> split(FormattedText text, int width) {
             wraps++;
@@ -77,7 +70,7 @@ public final class UiAnimationChecks {
         Class<?> row = Class.forName(SelectionHud.class.getName() + "$Row");
         var constructor = row.getDeclaredConstructor(Component.class, int.class);
         constructor.setAccessible(true);
-        Method panel = SelectionHud.class.getDeclaredMethod("panel", GuiGraphicsExtractor.class, Font.class,
+        Method panel = SelectionHud.class.getDeclaredMethod("panel", GuiGraphics.class, Font.class,
                 List.class, List.class, long.class, boolean.class);
         panel.setAccessible(true);
         var base = List.of(constructor.newInstance(Component.literal("8 furnaces").withStyle(style -> style.withBold(true)), 0xFFFF55),
@@ -90,24 +83,24 @@ public final class UiAnimationChecks {
         try {
             check(frame(panel, base, List.of(), 0, true, 360, 240).texts.isEmpty(), "zero-alpha elements are not submitted");
             Frame halfway = frame(panel, base, List.of(), 90, true, 360, 240);
-            close(halfway.texts.getFirst().pose.m21(), 0.75f, "six-pixel entry slide follows eased opacity");
-            check(alpha(halfway.texts.getFirst()) == ARGB.alpha(ARGB.multiplyAlpha(0xFFFFFFFF, 0.875f)), "text uses actual ARGB alpha");
-            check(halfway.rectangles.getFirst().col1() == ARGB.multiplyAlpha(0xB0202020, 0.875f), "backdrop preserves its own base alpha");
-            check(ARGB.alpha(halfway.rectangles.get(1).col1()) == alpha(halfway.texts.getFirst()), "stripe and text fade consistently");
+            close(halfway.texts.get(0).pose.m21(), 0.75f, "six-pixel entry slide follows eased opacity");
+            check(alpha(halfway.texts.get(0)) == Colors.alpha(Colors.multiplyAlpha(0xFFFFFFFF, 0.875f)), "text uses actual ARGB alpha");
+            check(halfway.rectangles.get(0).col1() == Colors.multiplyAlpha(0xB0202020, 0.875f), "backdrop preserves its own base alpha");
+            check(Colors.alpha(halfway.rectangles.get(1).col1()) == alpha(halfway.texts.get(0)), "stripe and text fade consistently");
             int wrapped = wraps;
             Frame visible = frame(panel, base, List.of(), 180, true, 360, 240);
             check(wraps == wrapped, "unchanged content reuses wrapped text");
-            close(visible.texts.getFirst().pose.m21(), 0, "final HUD position is unchanged");
-            check(alpha(visible.texts.getFirst()) == 255, "entry ends fully opaque");
-            close(halfway.texts.getFirst().pose.m21(), 0.75f, "submitted pose is immutable across later extractions");
+            close(visible.texts.get(0).pose.m21(), 0, "final HUD position is unchanged");
+            check(alpha(visible.texts.get(0)) == 255, "entry ends fully opaque");
+            close(halfway.texts.get(0).pose.m21(), 0.75f, "submitted pose is immutable across later extractions");
             frame(panel, List.of(), List.of(), 200, true, 360, 240);
             Frame exiting = frame(panel, List.of(), List.of(), 320, true, 360, 240);
             var changed = List.of(constructor.newInstance(Component.literal("64 furnaces"), 0xCC88FF));
             Frame reversed = frame(panel, changed, List.of(), 320, true, 360, 240);
-            check(alpha(reversed.texts.getFirst()) == alpha(exiting.texts.getFirst()), "HUD reversal preserves submitted opacity");
-            check(text(reversed.texts.getFirst()).equals("64 furnaces"), "count changes immediately to the exact new value");
-            var backdrop = reversed.rectangles.getFirst();
-            check(Math.max(backdrop.x0(), backdrop.x1()) >= FONT.width((FormattedCharSequence) textField(reversed.texts.getFirst())) + 16,
+            check(alpha(reversed.texts.get(0)) == alpha(exiting.texts.get(0)), "HUD reversal preserves submitted opacity");
+            check(text(reversed.texts.get(0)).equals("64 furnaces"), "count changes immediately to the exact new value");
+            var backdrop = reversed.rectangles.get(0);
+            check(Math.max(backdrop.x0(), backdrop.x1()) >= FONT.width((FormattedCharSequence) textField(reversed.texts.get(0))) + 16,
                     "background immediately accommodates an increased exact count");
             frame(panel, changed, List.of(), 500, true, 360, 240);
             frame(panel, List.of(), List.of(), 510, true, 360, 240);
@@ -120,12 +113,12 @@ public final class UiAnimationChecks {
             frame(panel, base, tips, 1000, true, 360, 240);
             Frame tipVisible = frame(panel, base, tips, 1180, true, 360, 240);
             check(tipVisible.texts.size() == 4 && alpha(tipVisible.texts.get(2)) == 255, "tip enters inside the same panel");
-            check(tipVisible.texts.get(2).scissor.height() <= tipVisible.texts.getFirst().scissor.height(),
+            check(tipVisible.texts.get(2).scissor.height() <= tipVisible.texts.get(0).scissor.height(),
                     "tip reveal is clipped to its shared backdrop");
             ticks.setInt(null, 5);
             frame(panel, base, tips, 5750, true, 360, 240);
             Frame tipExit = frame(panel, base, tips, 5875, true, 360, 240);
-            check(alpha(tipExit.texts.getFirst()) == 255 && alpha(tipExit.texts.get(2)) >= 127
+            check(alpha(tipExit.texts.get(0)) == 255 && alpha(tipExit.texts.get(2)) >= 127
                     && alpha(tipExit.texts.get(2)) <= 128, "tip fades independently during its final 250 ms");
             close(tipExit.texts.get(2).pose.m21(), 1.5f, "tip slide remains subtle");
             ticks.setInt(null, 0);
@@ -137,14 +130,14 @@ public final class UiAnimationChecks {
             SelectionHud.reset();
             ticks.setInt(null, 5);
             Frame disabled = frame(panel, base, tips, 0, false, 160, 240);
-            for (GuiTextRenderState text : disabled.texts) {
+            for (Text text : disabled.texts) {
                 check(alpha(text) == 255, "disabled animations submit fully opaque final states, including tips");
                 close(text.pose.m21(), 0, "disabled animations have no slide");
             }
             wrapped = wraps;
             Frame resized = frame(panel, base, tips, 1, true, 360, 240);
             check(wraps > wrapped, "GUI scale/resolution change invalidates wrapping");
-            backdrop = resized.rectangles.getFirst();
+            backdrop = resized.rectangles.get(0);
             check(Math.max(backdrop.x0(), backdrop.x1()) <= 356 && Math.max(backdrop.y0(), backdrop.y1()) <= 236,
                     "resized panel stays within current GUI viewport");
             check(frame(panel, List.of(), List.of(), 2, false, 360, 240).texts.isEmpty(), "disabled HUD disappears immediately");
@@ -157,61 +150,60 @@ public final class UiAnimationChecks {
     }
 
     private static Frame frame(Method panel, List<?> rows, List<?> tips, long now, boolean animated, int width, int height) throws Exception {
-        Frame state = new Frame();
-        // Vanilla's constructor requires GPU atlases; initialize just the real extraction fields used here.
+        // GuiGraphics' constructor needs a Minecraft instance; the HUD only uses the methods recorded below.
         var access = sun.misc.Unsafe.class.getDeclaredField("theUnsafe");
         access.setAccessible(true);
-        Graphics graphics = (Graphics) ((sun.misc.Unsafe) access.get(null)).allocateInstance(Graphics.class);
+        Frame graphics = (Frame) ((sun.misc.Unsafe) access.get(null)).allocateInstance(Frame.class);
         graphics.width = width;
         graphics.height = height;
-        set(graphics, "pose", new org.joml.Matrix3x2fStack(16));
-        set(graphics, "guiRenderState", state);
-        var scissors = Class.forName(GuiGraphicsExtractor.class.getName() + "$ScissorStack")
-                .getDeclaredConstructor(net.minecraft.client.gui.navigation.ScreenRectangle.class);
-        scissors.setAccessible(true);
-        set(graphics, "scissorStack", scissors.newInstance(new net.minecraft.client.gui.navigation.ScreenRectangle(0, 0, width, height)));
+        graphics.texts = new ArrayList<>();
+        graphics.rectangles = new ArrayList<>();
+        graphics.scissors = new ArrayList<>();
+        var pose = GuiGraphics.class.getDeclaredField("pose");
+        pose.setAccessible(true);
+        pose.set(graphics, new com.mojang.blaze3d.vertex.PoseStack());
         panel.invoke(null, graphics, FONT, rows, tips, now, animated);
-        close(graphics.pose().m21(), 0, "extraction restores the matrix stack");
-        check(graphics.containsPointInScissor(0, 0), "extraction restores the scissor stack");
-        return state;
+        close(graphics.pose().last().pose().m31(), 0, "drawing restores the pose stack");
+        check(graphics.scissors.isEmpty(), "drawing restores the scissor stack");
+        return graphics;
     }
 
-    private static void set(Graphics graphics, String name, Object value) throws Exception {
-        var field = GuiGraphicsExtractor.class.getDeclaredField(name);
-        field.setAccessible(true);
-        field.set(graphics, value);
-    }
+    record Pose(float m21) { }
+    record Scissor(int x0, int y0, int x1, int y1) { int height() { return y1 - y0; } }
+    record Text(FormattedCharSequence text, int color, Pose pose, Scissor scissor) { }
+    record Rectangle(int x0, int y0, int x1, int y1, int col1) { }
 
-    private static final class Graphics extends GuiGraphicsExtractor {
+    /** Records the HUD's draw calls with the pose translation and innermost scissor at that moment. */
+    private static final class Frame extends GuiGraphics {
         int width, height;
-        private Graphics() { super(null, null, 0, 0); }
+        List<Text> texts;
+        List<Rectangle> rectangles;
+        List<Scissor> scissors;
+        private Frame() { super(null, null); }
         @Override public int guiWidth() { return width; }
         @Override public int guiHeight() { return height; }
+        @Override public void fill(int x0, int y0, int x1, int y1, int color) { rectangles.add(new Rectangle(x0, y0, x1, y1, color)); }
+        @Override public void enableScissor(int x0, int y0, int x1, int y1) { scissors.add(new Scissor(x0, y0, x1, y1)); }
+        @Override public void disableScissor() { scissors.remove(scissors.size() - 1); }
+        @Override public int drawString(Font font, FormattedCharSequence text, int x, int y, int color, boolean shadow) {
+            Scissor clip = scissors.isEmpty() ? new Scissor(0, 0, width, height) : scissors.get(scissors.size() - 1);
+            texts.add(new Text(text, color, new Pose(pose().last().pose().m31()), clip));
+            return x + font.width(text);
+        }
     }
 
-    private static int alpha(GuiTextRenderState text) throws Exception {
-        var field = GuiTextRenderState.class.getDeclaredField("color");
-        field.setAccessible(true);
-        return ARGB.alpha(field.getInt(text));
+    private static int alpha(Text text) {
+        return Colors.alpha(text.color());
     }
 
-    private static String text(GuiTextRenderState text) throws Exception {
+    private static String text(Text text) {
         StringBuilder contents = new StringBuilder();
-        ((FormattedCharSequence) textField(text)).accept((index, style, point) -> { contents.appendCodePoint(point); return true; });
+        text.text().accept((index, style, point) -> { contents.appendCodePoint(point); return true; });
         return contents.toString();
     }
 
-    private static Object textField(GuiTextRenderState text) throws Exception {
-        var field = GuiTextRenderState.class.getDeclaredField("text");
-        field.setAccessible(true);
-        return field.get(text);
-    }
-
-    private static final class Frame extends GuiRenderState {
-        final List<GuiTextRenderState> texts = new ArrayList<>();
-        final List<ColoredRectangleRenderState> rectangles = new ArrayList<>();
-        @Override public void addText(GuiTextRenderState text) { texts.add(text); }
-        @Override public void addGuiElement(GuiElementRenderState element) { rectangles.add((ColoredRectangleRenderState) element); }
+    private static Object textField(Text text) {
+        return text.text();
     }
 
     private static void close(float value, float expected, String message) { check(Math.abs(value - expected) < 0.0001f, message); }

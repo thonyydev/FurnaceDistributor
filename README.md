@@ -3,9 +3,9 @@
 **Spend less time managing furnaces and more time playing Minecraft.**
 
 [![Version](https://img.shields.io/badge/Version-4.1.0-2374AB?style=flat-square)](https://github.com/thonyydev/FurnaceDistributor/releases)
-![Minecraft](https://img.shields.io/badge/Minecraft-26.3-62B47A?style=flat-square)
-![Loaders](https://img.shields.io/badge/Loaders-Fabric%20%7C%20NeoForge-7E64A5?style=flat-square)
-![Java](https://img.shields.io/badge/Java-25-DB7931?style=flat-square)
+![Minecraft](https://img.shields.io/badge/Minecraft-1.20.1-62B47A?style=flat-square)
+![Loaders](https://img.shields.io/badge/Loaders-Fabric%20%7C%20Forge-7E64A5?style=flat-square)
+![Java](https://img.shields.io/badge/Java-17-DB7931?style=flat-square)
 ![Languages](https://img.shields.io/badge/Languages-12-39988B?style=flat-square)
 [![License](https://img.shields.io/badge/License-MIT-555555?style=flat-square)](LICENSE)
 
@@ -14,9 +14,9 @@
 
 **Furnace Distributor** is a quality-of-life Minecraft mod that makes managing multiple furnaces faster, easier, and much less repetitive. Instead of opening every furnace one by one, select an area and let the mod distribute items or collect finished outputs from all supported furnaces inside it.
 
-It supports **Fabric** and **NeoForge**, with optional **Iron Furnaces integration on NeoForge**.
+It supports **Fabric** and **Forge**, with optional **Iron Furnaces integration on Forge**.
 
-> **This README documents Furnace Distributor 4.1.0 for Minecraft 26.3.** For older Minecraft versions, use the matching release or version branch.
+> **This README documents Furnace Distributor 4.1.0 for Minecraft 1.20.1.** For older Minecraft versions, use the matching release or version branch.
 
 ## See It in Action
 
@@ -32,7 +32,7 @@ Four quick demonstrations of the main features. All animations are hosted on Cur
 
 ## What's New in 4.1.0
 
-- **Minecraft 26.3** — Updated for Minecraft 26.3 on Fabric and NeoForge, including the optional Iron Furnaces support.
+- **Minecraft 1.20.1** — Available for Minecraft 1.20.1 on Fabric and Forge, including the optional Iron Furnaces support.
 - **Linked Chest** — Look at a chest and press `R` to link it to your furnace area. Collecting with `C` sends finished items into the chest, and the menu fills the furnaces with ingredients and fuel straight from it.
 - **Named Saved Areas** — Save as many as 32 furnace areas per world and dimension under names like "Ores" or "Food", and switch between them in the Saved Areas screen.
 - **One Menu for Everything** — `B` now opens the Furnace Distributor menu: distribute from your inventory, fill from the linked chest, collect, manage saved areas and open the settings, all in one place. Only `R`, `C`, `X` and `B` need remembering.
@@ -61,7 +61,7 @@ See the full [changelog](CHANGELOG.md) for details.
 - Use a contextual HUD, colored furnace outlines, and clear action bar messages without excessive chat spam.
 - Balance items according to **actual available capacity**, recipes, compatible fuels, and existing inventory contents.
 - Support vanilla **Furnaces, Blast Furnaces, and Smokers**.
-- Optionally support **Iron Furnaces on NeoForge**, including Normal, Factory, and Generator modes, multiple Factory inputs/outputs, and Generator fuel distribution.
+- Optionally support **Iron Furnaces on Forge**, including Normal, Factory, and Generator modes, multiple Factory inputs/outputs, and Generator fuel distribution.
 - Keep incompatible or excess items with the player, with safeguards against invalid transfers.
 - Customize keybindings, gameplay settings, and visual options.
 - Play in singleplayer or multiplayer, with server-side validation of gameplay actions.
@@ -172,9 +172,9 @@ All keybindings can be changed in **Options → Controls → Key Binds → Furna
 
 The mod checks whether an item has a valid recipe for the corresponding furnace type before inserting it.
 
-### Iron Furnaces · NeoForge Only
+### Iron Furnaces · Forge Only
 
-On **NeoForge**, Furnace Distributor optionally integrates with compatible versions of **Iron Furnaces**:
+On **Forge**, Furnace Distributor optionally integrates with compatible versions of **Iron Furnaces**:
 
 | Mode | Supported behavior |
 | --- | --- |
@@ -229,7 +229,7 @@ Experience is awarded only when the corresponding collection actually occurs.
 Gameplay and visual settings include configurable keybindings, validated values and defaults, recovery from invalid configuration files, and preservation of existing preferences whenever possible.
 
 - **Fabric:** Install **Mod Menu** (optional) to access the configuration screen through the mod list.
-- **NeoForge:** Open the configuration screen directly from the mod list.
+- **Forge:** Open the configuration screen directly from the mod list.
 
 The 4.0.0 interface also offers **Show Contextual Tips** and **Enable UI Animations** options. Server owners can configure bulk distribution availability and selection limits, and can turn linked chests off with `enableLinkedChests` in `furnacedistributor-server.json`.
 
@@ -256,47 +256,47 @@ Built-in translations are available for **12 languages**:
 
 ## Requirements
 
-The **4.1.0 release for Minecraft 26.3** requires **Java 25**.
+The **4.1.0 release for Minecraft 1.20.1** requires **Java 17**.
 
-| Dependency | Fabric | NeoForge |
+| Dependency | Fabric | Forge |
 | --- | --- | --- |
-| Minecraft | `26.3` | `26.3` |
-| Java | `25` | `25` |
-| Mod loader | Fabric Loader | NeoForge |
+| Minecraft | `1.20.1` | `1.20.1` |
+| Java | `17` | `17` |
+| Mod loader | Fabric Loader | Forge |
 | Architectury API | Required | Required |
 | Fabric API | Required | — |
 | Mod Menu | Optional | — |
-| Iron Furnaces | — | Optional, compatible 26.3 build |
+| Iron Furnaces | — | Optional, compatible 1.20.1 build |
 
-Install the dependency versions matching your Minecraft version and loader. Iron Furnaces integration is available **only on NeoForge**.
+Install the dependency versions matching your Minecraft version and loader. Iron Furnaces integration is available **only on Forge**.
 
 ## Installation
 
-1. Install **Minecraft Java Edition 26.3** and use **Java 25**.
-2. Install the matching **Fabric** or **NeoForge** loader.
+1. Install **Minecraft Java Edition 1.20.1** and use **Java 17**.
+2. Install the matching **Fabric** or **Forge** loader.
 3. Install **Architectury API** for your loader, plus **Fabric API** if using Fabric.
 4. Download the corresponding Furnace Distributor JAR from [CurseForge](https://www.curseforge.com/minecraft/mc-mods/furnace-distributor) or [GitHub Releases](https://github.com/thonyydev/FurnaceDistributor/releases).
-5. Optionally add **Mod Menu** on Fabric or a compatible **Iron Furnaces** version on NeoForge.
+5. Optionally add **Mod Menu** on Fabric or a compatible **Iron Furnaces** version on Forge.
 6. Place the mod and its required dependencies in your Minecraft instance's `mods` folder.
 7. Launch Minecraft.
 
 Example release filenames:
 
 ```text
-furnacedistributor-fabric-4.1.0+26.3.jar
-furnacedistributor-neoforge-4.1.0+26.3.jar
+furnacedistributor-fabric-4.1.0+1.20.1.jar
+furnacedistributor-forge-4.1.0+1.20.1.jar
 ```
 
 Install **only the JAR for your loader**. Development (`-dev`) and source (`-sources`) JARs are not intended for normal installation.
 
 ## Building From Source
 
-Install **JDK 25**. Configure `JAVA_HOME` if necessary. Machine-specific Java paths belong in your local environment or user Gradle configuration, not in this repository.
+Install **JDK 21** to run Gradle; the mod itself is compiled for Java 17. Configure `JAVA_HOME` if necessary. Machine-specific Java paths belong in your local environment or user Gradle configuration, not in this repository.
 
 ```bash
 git clone https://github.com/thonyydev/FurnaceDistributor.git
 cd FurnaceDistributor
-git switch 26.3
+git switch 1.20.1
 ```
 
 **Windows (PowerShell):**
@@ -311,7 +311,7 @@ git switch 26.3
 ./gradlew clean build
 ```
 
-Distributable JARs are generated in `fabric/build/libs/` and `neoforge/build/libs/`. The filenames depend on `mod_version` and `minecraft_version` in `gradle.properties`.
+Distributable JARs are generated in `fabric/build/libs/` and `forge/build/libs/`. The filenames depend on `mod_version` and `minecraft_version` in `gradle.properties`.
 
 ## Reporting Issues
 

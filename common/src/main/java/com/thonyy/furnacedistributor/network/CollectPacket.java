@@ -4,32 +4,22 @@ import com.thonyy.furnacedistributor.FurnaceDistributor;
 import com.thonyy.furnacedistributor.logic.CollectionManager;
 import dev.architectury.networking.NetworkManager;
 import net.minecraft.core.BlockPos;
-import net.minecraft.network.RegistryFriendlyByteBuf;
-import net.minecraft.network.codec.StreamCodec;
-import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
-import net.minecraft.resources.Identifier;
+import net.minecraft.network.FriendlyByteBuf;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
 
 public record CollectPacket(
         BlockPos pos1,
         BlockPos pos2
-) implements CustomPacketPayload {
+) {
 
-    public static final Type<CollectPacket> TYPE = new Type<>(
-            Identifier.fromNamespaceAndPath(FurnaceDistributor.MOD_ID, "collect")
-    );
-
-    public static final StreamCodec<RegistryFriendlyByteBuf, CollectPacket> STREAM_CODEC =
-            StreamCodec.composite(
-                    BlockPos.STREAM_CODEC, CollectPacket::pos1,
-                    BlockPos.STREAM_CODEC, CollectPacket::pos2,
-                    CollectPacket::new
-            );
-
-    @Override
-    public Type<CollectPacket> type() {
-        return TYPE;
-    }
+    public static final PacketCodec<CollectPacket> STREAM_CODEC = new PacketCodec<>(
+            new ResourceLocation(FurnaceDistributor.MOD_ID, "collect"),
+            (buffer, packet) -> {
+                buffer.writeBlockPos(packet.pos1());
+                buffer.writeBlockPos(packet.pos2());
+            },
+            buffer -> new CollectPacket(buffer.readBlockPos(), buffer.readBlockPos()));
 
     public static void handle(
             CollectPacket packet,

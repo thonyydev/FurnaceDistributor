@@ -4,13 +4,13 @@ import com.thonyy.furnacedistributor.logic.AreaBounds;
 import com.thonyy.furnacedistributor.logic.FurnaceArea;
 import dev.architectury.event.events.client.ClientGuiEvent;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.Font;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.FormattedCharSequence;
-import net.minecraft.util.ARGB;
-import net.minecraft.util.Util;
+
+import net.minecraft.Util;
 import net.minecraft.locale.Language;
 
 import java.util.ArrayList;
@@ -35,7 +35,7 @@ public final class SelectionHud {
         ClientGuiEvent.RENDER_HUD.register((graphics, delta) -> render(graphics));
     }
 
-    private static void render(GuiGraphicsExtractor graphics) {
+    private static void render(GuiGraphics graphics) {
         Minecraft mc = Minecraft.getInstance();
         if (!canShow(mc)) {
             reset();
@@ -107,7 +107,7 @@ public final class SelectionHud {
         panel(graphics, mc.font, rows, tips, Util.getMillis(), ClientConfig.get().enableUiAnimations);
     }
 
-    private static void panel(GuiGraphicsExtractor graphics, Font font, List<Row> rows, List<Row> tips,
+    private static void panel(GuiGraphics graphics, Font font, List<Row> rows, List<Row> tips,
                               long now, boolean animated) {
         if (rows.isEmpty() && heldRows.isEmpty()) return;
         if (!rows.isEmpty() && !rows.equals(heldRows)) heldRows = List.copyOf(rows);
@@ -144,14 +144,14 @@ public final class SelectionHud {
             panelWidth.snap(contentWidth);
             panelHeight.snap(contentHeight);
         }
-        int color = heldRows.getFirst().color | 0xFF000000;
-        int accent = ARGB.linearLerp(accentBlend.value(now), fromAccent, targetAccent);
+        int color = heldRows.get(0).color | 0xFF000000;
+        int accent = Colors.linearLerp(accentBlend.value(now), fromAccent, targetAccent);
         if (color != targetAccent) {
             fromAccent = firstFrame ? color : accent;
             targetAccent = color;
             accentBlend.snap(0);
         }
-        accent = ARGB.linearLerp(accentBlend.update(1, now, animated ? 160 : 0, false), fromAccent, targetAccent);
+        accent = Colors.linearLerp(accentBlend.update(1, now, animated ? 160 : 0, false), fromAccent, targetAccent);
         // Never tween the backdrop smaller than exact counts/controls; only tips may be revealed progressively.
         if (panelWidth.value(now) < contentWidth) panelWidth.snap(contentWidth);
         int mainHeight = 6 + tipLine * 12;
@@ -163,10 +163,10 @@ public final class SelectionHud {
         if (alpha == 0) return;
         // Clip to the viewport, not the animated backdrop: counts and controls remain exact and readable.
         graphics.enableScissor(4, 4, Math.max(4, graphics.guiWidth() - 4), Math.max(4, graphics.guiHeight() - 4));
-        graphics.pose().pushMatrix();
-        graphics.pose().translate(0, (1 - alpha) * 6);
-        graphics.fill(4, 4, right, bottom, ARGB.multiplyAlpha(0xB0202020, alpha));
-        graphics.fill(4, 4, 6, bottom, ARGB.multiplyAlpha(accent, alpha));
+        graphics.pose().pushPose();
+        graphics.pose().translate(0, (1 - alpha) * 6, 0);
+        graphics.fill(4, 4, right, bottom, Colors.multiplyAlpha(0xB0202020, alpha));
+        graphics.fill(4, 4, 6, bottom, Colors.multiplyAlpha(accent, alpha));
         int y = 8;
         boolean tipClipped = false;
         for (int i = 0; i < cachedLines.size(); i++) {
@@ -174,19 +174,20 @@ public final class SelectionHud {
             boolean tip = i >= tipLine;
             if (i == tipLine) {
                 graphics.enableScissor(4, 4, right, bottom);
-                graphics.pose().pushMatrix();
-                graphics.pose().translate(0, (1 - tipAlpha) * 3);
+                graphics.pose().pushPose();
+                graphics.pose().translate(0, (1 - tipAlpha) * 3, 0);
                 tipClipped = true;
             }
-            graphics.text(font, line.text, 10, y,
-                    ARGB.multiplyAlpha(line.color | 0xFF000000, alpha * (tip ? tipAlpha : 1)), true);
+            int textColor = Colors.multiplyAlpha(line.color | 0xFF000000, alpha * (tip ? tipAlpha : 1));
+            // Font treats an alpha below 4 as opaque; skip text that has faded out.
+            if (Colors.alpha(textColor) >= 4) graphics.drawString(font, line.text, 10, y, textColor, true);
             y += 12;
         }
         if (tipClipped) {
-            graphics.pose().popMatrix();
+            graphics.pose().popPose();
             graphics.disableScissor();
         }
-        graphics.pose().popMatrix();
+        graphics.pose().popPose();
         graphics.disableScissor();
     }
 
@@ -197,7 +198,7 @@ public final class SelectionHud {
 
     private static boolean canShow(Minecraft mc) {
         return ClientConfig.get().showSelectionHud && mc.player != null && mc.level != null
-                && !mc.gui.hud.isHidden() && mc.gui.screen() == null && mc.isWindowActive()
+                && !mc.options.hideGui && mc.screen == null && mc.isWindowActive()
                 && !mc.isPaused() && mc.player.isAlive() && !mc.player.isSpectator();
     }
 

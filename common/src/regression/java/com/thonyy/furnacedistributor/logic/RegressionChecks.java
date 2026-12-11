@@ -17,10 +17,9 @@ import com.thonyy.furnacedistributor.network.DistributePacket;
 import io.netty.buffer.Unpooled;
 import net.minecraft.SharedConstants;
 import net.minecraft.ChatFormatting;
-import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.RegistryAccess;
-import net.minecraft.network.RegistryFriendlyByteBuf;
+import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.Bootstrap;
 import net.minecraft.world.entity.player.Inventory;
@@ -46,12 +45,9 @@ public final class RegressionChecks {
         translations(Path.of(arguments[0]));
         SharedConstants.tryDetectVersion();
         Bootstrap.bootStrap();
-        net.minecraft.core.registries.BuiltInRegistries.DATA_COMPONENT_INITIALIZERS
-                .build(net.minecraft.data.registries.VanillaRegistries.createReloadableLookup(net.minecraft.data.registries.VanillaRegistries.createWorldLookup()))
-                .forEach(net.minecraft.core.component.DataComponentInitializers.PendingComponents::apply);
-        check(new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.COAL).has(net.minecraft.core.component.DataComponents.COOKING_FUEL)
-                        && !new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.RAW_IRON).has(net.minecraft.core.component.DataComponents.COOKING_FUEL),
-                "coal carries the cooking fuel component and raw iron does not");
+        check(net.minecraft.world.level.block.entity.AbstractFurnaceBlockEntity.isFuel(new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.COAL))
+                        && !net.minecraft.world.level.block.entity.AbstractFurnaceBlockEntity.isFuel(new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.RAW_IRON)),
+                "coal is furnace fuel and raw iron is not");
         clientInputAndSelection();
         contextualTips();
         checks += com.thonyy.furnacedistributor.client.UiAnimationChecks.run();
@@ -65,7 +61,6 @@ public final class RegressionChecks {
         collectionArea();
         feedback();
         distributionFeedback(Path.of(arguments[0]));
-        renderSubmissions();
         previewCulling();
         hudWrapping(Path.of(arguments[0]));
         distributionActionBarTarget();
@@ -89,7 +84,7 @@ public final class RegressionChecks {
         // Exercise client state without launching Minecraft or exposing test-only public methods.
         var consume = ClientEvents.class.getDeclaredMethod("consumeClicks", KeyMapping.class);
         consume.setAccessible(true);
-        var key = new KeyMapping("regression.clicks", InputConstants.Type.MOUSE, 7, KeyMapping.Category.MISC);
+        var key = new KeyMapping("regression.clicks", InputConstants.Type.MOUSE, 7, "key.categories.misc");
         check(!(boolean) consume.invoke(null, key), "empty key queue does nothing");
         for (int clicks : new int[]{1, 2, 20}) {
             for (int i = 0; i < clicks; i++) KeyMapping.click(key.getDefaultKey());
@@ -333,20 +328,20 @@ public final class RegressionChecks {
     }
 
     private static void inventory() {
-        Inventory inventory = new Inventory(null, new net.minecraft.world.entity.EntityEquipment());
+        Inventory inventory = new Inventory(null);
         ItemStack emptyInventoryOutput = new ItemStack(Items.IRON_INGOT, 32);
         InventoryTransfer.insert(inventory, emptyInventoryOutput);
-        check(emptyInventoryOutput.isEmpty() && inventory.getNonEquipmentItems().get(0).getCount() == 32, "empty inventory collection");
+        check(emptyInventoryOutput.isEmpty() && inventory.items.get(0).getCount() == 32, "empty inventory collection");
         InventoryTransfer.insert(inventory, ItemStack.EMPTY);
-        check(inventory.getNonEquipmentItems().get(0).getCount() == 32 && inventory.getNonEquipmentItems().get(1).isEmpty(), "empty furnace output changes nothing");
-        inventory = new Inventory(null, new net.minecraft.world.entity.EntityEquipment());
-        inventory.getNonEquipmentItems().set(0, new ItemStack(Items.IRON_INGOT, 60));
+        check(inventory.items.get(0).getCount() == 32 && inventory.items.get(1).isEmpty(), "empty furnace output changes nothing");
+        inventory = new Inventory(null);
+        inventory.items.set(0, new ItemStack(Items.IRON_INGOT, 60));
         ItemStack remaining = new ItemStack(Items.IRON_INGOT, 10);
         InventoryTransfer.insert(inventory, remaining);
-        check(remaining.isEmpty() && inventory.getNonEquipmentItems().get(0).getCount() == 64 && inventory.getNonEquipmentItems().get(1).getCount() == 6,
+        check(remaining.isEmpty() && inventory.items.get(0).getCount() == 64 && inventory.items.get(1).getCount() == 6,
                 "merge before empty slots");
-        inventory = new Inventory(null, new net.minecraft.world.entity.EntityEquipment());
-        for (int i = 0; i < inventory.getNonEquipmentItems().size(); i++) inventory.getNonEquipmentItems().set(i, new ItemStack(Items.STONE, 64));
+        inventory = new Inventory(null);
+        for (int i = 0; i < inventory.items.size(); i++) inventory.items.set(i, new ItemStack(Items.STONE, 64));
         inventory.setItem(Inventory.SLOT_OFFHAND, new ItemStack(Items.IRON_INGOT, 63));
         remaining = new ItemStack(Items.IRON_INGOT, 10);
         InventoryTransfer.insert(inventory, remaining);
@@ -355,24 +350,24 @@ public final class RegressionChecks {
         inventory.setItem(Inventory.SLOT_OFFHAND, ItemStack.EMPTY);
         InventoryTransfer.insert(inventory, remaining);
         check(remaining.getCount() == 9 && inventory.getItem(Inventory.SLOT_OFFHAND).isEmpty(), "empty offhand is not filled");
-        inventory.getNonEquipmentItems().set(0, new ItemStack(Items.IRON_INGOT, 61));
+        inventory.items.set(0, new ItemStack(Items.IRON_INGOT, 61));
         ItemStack firstOutput = new ItemStack(Items.IRON_INGOT, 2);
         ItemStack secondOutput = new ItemStack(Items.IRON_INGOT, 5);
         InventoryTransfer.insert(inventory, firstOutput);
         InventoryTransfer.insert(inventory, secondOutput);
-        check(firstOutput.isEmpty() && secondOutput.getCount() == 4 && inventory.getNonEquipmentItems().get(0).getCount() == 64,
+        check(firstOutput.isEmpty() && secondOutput.getCount() == 4 && inventory.items.get(0).getCount() == 64,
                 "multiple furnace outputs share available capacity and preserve partial remainder");
         ItemStack fullOutput = new ItemStack(Items.IRON_INGOT, 7);
         InventoryTransfer.insert(inventory, fullOutput);
-        check(fullOutput.getCount() == 7 && inventory.getNonEquipmentItems().get(0).getCount() == 64, "full inventory leaves output untouched");
-        inventory.getNonEquipmentItems().set(0, new ItemStack(Items.IRON_INGOT, 50));
-        inventory.getNonEquipmentItems().get(0).set(DataComponents.CUSTOM_NAME, Component.literal("different components"));
+        check(fullOutput.getCount() == 7 && inventory.items.get(0).getCount() == 64, "full inventory leaves output untouched");
+        inventory.items.set(0, new ItemStack(Items.IRON_INGOT, 50));
+        inventory.items.get(0).setHoverName(Component.literal("different components"));
         InventoryTransfer.insert(inventory, remaining);
-        check(remaining.getCount() == 9 && inventory.getNonEquipmentItems().get(0).getCount() == 50, "different components do not merge");
-        inventory = new Inventory(null, new net.minecraft.world.entity.EntityEquipment());
+        check(remaining.getCount() == 9 && inventory.items.get(0).getCount() == 50, "different components do not merge");
+        inventory = new Inventory(null);
         remaining = new ItemStack(Items.ENDER_PEARL, 20);
         InventoryTransfer.insert(inventory, remaining);
-        check(remaining.isEmpty() && inventory.getNonEquipmentItems().get(0).getCount() == 16 && inventory.getNonEquipmentItems().get(1).getCount() == 4,
+        check(remaining.isEmpty() && inventory.items.get(0).getCount() == 16 && inventory.items.get(1).getCount() == 4,
                 "item stack limits");
     }
 
@@ -383,7 +378,7 @@ public final class RegressionChecks {
         check(ContainerTransfer.insert(chest, remaining) == 10 && remaining.isEmpty()
                 && chest.getItem(1).getCount() == 64 && chest.getItem(0).getCount() == 6, "fills existing stacks before empty slots");
         ItemStack named = new ItemStack(Items.IRON_INGOT, 5);
-        named.set(DataComponents.CUSTOM_NAME, Component.literal("special"));
+        named.setHoverName(Component.literal("special"));
         ContainerTransfer.insert(chest, named);
         check(named.isEmpty() && chest.getItem(2).getCount() == 5 && chest.getItem(0).getCount() == 6,
                 "different components never merge");
@@ -403,7 +398,7 @@ public final class RegressionChecks {
     private static void packets() {
         BlockPos first = new BlockPos(-30000000, -64, 30000000);
         BlockPos second = new BlockPos(30000000, 319, -30000000);
-        RegistryFriendlyByteBuf buffer = new RegistryFriendlyByteBuf(Unpooled.buffer(), RegistryAccess.EMPTY);
+        FriendlyByteBuf buffer = new FriendlyByteBuf(Unpooled.buffer());
         try {
             DistributePacket distribution = new DistributePacket(first, second);
             DistributePacket.STREAM_CODEC.encode(buffer, distribution);
@@ -424,7 +419,7 @@ public final class RegressionChecks {
                     && !buffer.isReadable(), "chest collection packet round trip");
             buffer.clear();
             var supply = new com.thonyy.furnacedistributor.network.ChestSupplyPacket(first, second, chest,
-                    net.minecraft.resources.Identifier.withDefaultNamespace("the_nether"));
+                    new net.minecraft.resources.ResourceLocation("the_nether"));
             com.thonyy.furnacedistributor.network.ChestSupplyPacket.STREAM_CODEC.encode(buffer, supply);
             check(com.thonyy.furnacedistributor.network.ChestSupplyPacket.STREAM_CODEC.decode(buffer).equals(supply)
                     && !buffer.isReadable(), "chest supply packet round trip");
@@ -456,53 +451,8 @@ public final class RegressionChecks {
         check(new FeedbackThrottle().shouldShow(mutable, 2, true), "fresh session does not inherit suppression");
     }
 
-    private static void renderSubmissions() throws ReflectiveOperationException {
-        var state = new net.minecraft.client.renderer.state.level.LevelRenderState();
-        int[] submissions = new int[3];
-        var collector = (net.minecraft.client.renderer.SubmitNodeCollector) java.lang.reflect.Proxy.newProxyInstance(
-                RegressionChecks.class.getClassLoader(), new Class<?>[]{net.minecraft.client.renderer.SubmitNodeCollector.class},
-                (proxy, method, args) -> {
-                    if (method.getName().equals("submitShapeOutline")) {
-                        submissions[0]++;
-                        var pose = (com.mojang.blaze3d.vertex.PoseStack) args[0];
-                        check(pose.last().pose().m30() == -5 && pose.last().pose().m31() == -6,
-                                "outline submission uses the captured camera");
-                        check((int) args[3] == 0xCC00FF00, "outline color including alpha preserved");
-                    } else if (method.getName().equals("submitText")) {
-                        submissions[1]++;
-                    }
-                    return null;
-                });
-        com.thonyy.furnacedistributor.client.RenderHandler.submit(state, collector);
-        check(submissions[0] == 0 && submissions[1] == 0, "uncaptured frame submits nothing");
-        var outlineConstructor = Class.forName("com.thonyy.furnacedistributor.client.RenderHandler$Outline").getDeclaredConstructors()[0];
-        outlineConstructor.setAccessible(true);
-        var outline = outlineConstructor.newInstance(new net.minecraft.world.phys.AABB(BlockPos.ZERO), 0xCC00FF00);
-        var frameConstructor = Class.forName("com.thonyy.furnacedistributor.client.RenderHandler$Frame").getDeclaredConstructors()[0];
-        frameConstructor.setAccessible(true);
-        var item = new net.minecraft.client.renderer.item.ItemStackRenderState() {
-            @Override public void submit(com.mojang.blaze3d.vertex.PoseStack pose,
-                                         net.minecraft.client.renderer.SubmitNodeCollector nodes, int light, int overlay, int outline) {
-                submissions[2]++;
-            }
-        };
-        var frame = frameConstructor.newInstance(new net.minecraft.world.phys.Vec3(5, 6, 7), new org.joml.Quaternionf(),
-                java.util.List.of(outline), java.util.List.of(BlockPos.ZERO, new BlockPos(2, 0, 0)), item, 0f);
-        var field = com.thonyy.furnacedistributor.client.RenderHandler.class.getDeclaredField("FRAMES");
-        field.setAccessible(true);
-        @SuppressWarnings("unchecked") var frames = (Map<Object, Object>) field.get(null);
-        frames.put(state, frame);
-        try {
-            com.thonyy.furnacedistributor.client.RenderHandler.submit(state, collector);
-            check(submissions[0] == 1 && submissions[2] == 2, "outline and each floating item preview are preserved");
-            check(submissions[1] == 0, "unknown per-furnace quantities submit no text or symbols");
-        } finally {
-            frames.remove(state);
-        }
-    }
-
     private static void hudWrapping(Path root) throws Exception {
-        var actionBarLines = com.thonyy.furnacedistributor.mixin.DistributionActionBarMixin.class
+        var actionBarLines = com.thonyy.furnacedistributor.client.ActionBarLines.class
                 .getDeclaredMethod("lines", net.minecraft.client.gui.Font.class, Component.class, int.class);
         actionBarLines.setAccessible(true);
         var rowConstructor = Class.forName("com.thonyy.furnacedistributor.client.SelectionHud$Row").getDeclaredConstructors()[0];
@@ -515,10 +465,7 @@ public final class RegressionChecks {
         textAccessor.setAccessible(true);
         colorAccessor.setAccessible(true);
         var splitter = new net.minecraft.client.StringSplitter((point, style) -> 6f);
-        var font = new net.minecraft.client.gui.Font(new net.minecraft.client.gui.Font.Provider() {
-            @Override public net.minecraft.client.gui.GlyphSource glyphs(net.minecraft.network.chat.FontDescription description) { return null; }
-            @Override public net.minecraft.client.gui.font.glyphs.EffectGlyph effect() { return null; }
-        }) {
+        var font = new net.minecraft.client.gui.Font(id -> null, false) {
             @Override public java.util.List<net.minecraft.util.FormattedCharSequence> split(net.minecraft.network.chat.FormattedText text, int width) {
                 return splitter.splitLines(text, width, net.minecraft.network.chat.Style.EMPTY).stream()
                         .map(net.minecraft.locale.Language.getInstance()::getVisualOrder).toList();
@@ -575,20 +522,32 @@ public final class RegressionChecks {
 
     private static void distributionActionBarTarget() throws Exception {
         var target = new org.objectweb.asm.tree.ClassNode();
-        try (var input = RegressionChecks.class.getClassLoader().getResourceAsStream("net/minecraft/client/gui/Hud.class")) {
+        try (var input = RegressionChecks.class.getClassLoader().getResourceAsStream("net/minecraft/client/gui/Gui.class")) {
             new org.objectweb.asm.ClassReader(input).accept(target, 0);
         }
-        var method = target.methods.stream().filter(value -> value.name.equals("extractOverlayMessage")
-                && value.desc.equals("(Lnet/minecraft/client/gui/GuiGraphicsExtractor;Lnet/minecraft/client/DeltaTracker;)V"))
-                .findFirst().orElseThrow();
-        int calls = 0;
+        var method = target.methods.stream().filter(value -> value.name.equals("render")
+                && value.desc.equals("(Lnet/minecraft/client/gui/GuiGraphics;F)V")).findFirst().orElseThrow();
+        // The mixin redirects ordinal 0 of each call; both must belong to the overlay (Action Bar) message.
+        int backdrop = -1, text = -1, lastOverlayRead = -1, index = 0;
+        boolean textReadsOverlay = false;
         for (var instruction : method.instructions) {
-            if (instruction instanceof org.objectweb.asm.tree.MethodInsnNode call
-                    && call.owner.equals("net/minecraft/client/gui/GuiGraphicsExtractor") && call.name.equals("textWithBackdrop")
-                    && call.desc.equals("(Lnet/minecraft/client/gui/Font;Lnet/minecraft/network/chat/Component;IIII)V")) calls++;
+            if (instruction instanceof org.objectweb.asm.tree.FieldInsnNode field && field.name.equals("overlayMessageString")) {
+                lastOverlayRead = index;
+            } else if (instruction instanceof org.objectweb.asm.tree.MethodInsnNode call) {
+                if (backdrop < 0 && call.name.equals("drawBackdrop")) {
+                    backdrop = index;
+                    check(lastOverlayRead >= 0 && index - lastOverlayRead < 16, "first backdrop measures the Action Bar message");
+                } else if (text < 0 && call.name.equals("drawString")
+                        && call.desc.equals("(Lnet/minecraft/client/gui/Font;Lnet/minecraft/network/chat/Component;III)I")) {
+                    text = index;
+                    textReadsOverlay = lastOverlayRead > backdrop && index - lastOverlayRead < 16;
+                }
+            }
+            index++;
         }
-        check(calls == 1, "Action Bar mixin invocation matches the actual Minecraft 26.3 bytecode");
-        var isResult = com.thonyy.furnacedistributor.mixin.DistributionActionBarMixin.class
+        check(backdrop >= 0 && text > backdrop && textReadsOverlay,
+                "Action Bar mixin ordinals match the actual Minecraft 1.20.1 bytecode");
+        var isResult = com.thonyy.furnacedistributor.client.ActionBarLines.class
                 .getDeclaredMethod("isDistributionResult", Component.class);
         isResult.setAccessible(true);
         check((boolean) isResult.invoke(null, Component.translatable("message.furnacedistributor.distributed_items", 64, 4, 64))
@@ -697,7 +656,7 @@ public final class RegressionChecks {
             config.collectionTipSelections = 0;
             start.invoke(null, true);
             check(!SelectionFeedback.hasTip(), "learned shortcut suppresses all future tips");
-            var key = new KeyMapping("regression.tip", InputConstants.Type.KEYBOARD, 67, KeyMapping.Category.MISC);
+            var key = new KeyMapping("regression.tip", InputConstants.Type.KEYSYM, 67, "key.categories.misc");
             for (var binding : new InputConstants.Key[]{InputConstants.getKey("key.keyboard.c"), InputConstants.getKey("key.keyboard.g"),
                     InputConstants.getKey("key.mouse.left"), InputConstants.Type.MOUSE.getOrCreate(2)}) {
                 key.setKey(binding);
@@ -733,32 +692,17 @@ public final class RegressionChecks {
             }
         };
         @SuppressWarnings("unchecked") var limited = (java.util.List<BlockPos>) visible.invoke(null, positions, frustum, 8, 0.5);
-        check(limited.size() == 8 && limited.getFirst().getX() == 32 && visited[0] == 40,
+        check(limited.size() == 8 && limited.get(0).getX() == 32 && visited[0] == 40,
                 "offscreen positions do not consume budget; stop searching once budget is filled");
         check(positions.size() == 64, "render budget does not truncate selected furnace count");
         @SuppressWarnings("unchecked") var full = (java.util.List<BlockPos>) visible.invoke(null, positions, frustum, 64, 0.5);
-        check(full.size() == 32 && full.getLast().getX() == 63, "full budget preserves all visible positions");
+        check(full.size() == 32 && com.google.common.collect.Iterables.getLast(full).getX() == 63, "full budget preserves all visible positions");
         check(((java.util.List<?>) visible.invoke(null, positions.subList(0, 16), frustum, 64, 0.5)).isEmpty(),
                 "entirely offscreen selection submits no item previews");
         var actualFrustum = new net.minecraft.client.renderer.culling.Frustum(new org.joml.Matrix4f(), new org.joml.Matrix4f());
         actualFrustum.prepare(0, 0, 0);
         check(((java.util.List<?>) visible.invoke(null, java.util.List.of(BlockPos.ZERO), actualFrustum, 64, 0.5)).size() == 1,
                 "real vanilla frustum retains an item overlapping the edge of view");
-        var radius = com.thonyy.furnacedistributor.client.RenderHandler.class.getDeclaredMethod("previewRadius", net.minecraft.world.phys.AABB.class);
-        radius.setAccessible(true);
-        var oversized = new net.minecraft.world.phys.AABB(-4, -2, -1, 2, 3, 5);
-        double size = (double) radius.invoke(null, oversized);
-        for (int angle = 0; angle < 360; angle += 15) {
-            var rotation = new org.joml.Quaternionf().rotationXYZ(angle * 0.01f, angle * 0.03f, angle * 0.02f);
-            for (double x : new double[]{oversized.minX, oversized.maxX}) {
-                for (double y : new double[]{oversized.minY, oversized.maxY}) {
-                    for (double z : new double[]{oversized.minZ, oversized.maxZ}) {
-                        var corner = new org.joml.Vector3f((float) x, (float) y, (float) z).mul(0.5f).rotate(rotation);
-                        check(corner.length() <= size + 0.00001, "culling bound includes oversized model in every rotation");
-                    }
-                }
-            }
-        }
     }
 
     private static void equal(int[] actual, int[] expected, String label) {

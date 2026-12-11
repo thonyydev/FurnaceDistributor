@@ -7,13 +7,13 @@ import com.thonyy.furnacedistributor.network.BulkDistributePacket;
 import com.thonyy.furnacedistributor.network.ModNetworking;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
-import net.minecraft.util.Util;
-import net.minecraft.util.ARGB;
+import net.minecraft.Util;
+
 import net.minecraft.world.item.ItemStack;
 
 /** A read-only inventory view: clicks change only the local slot bitset. */
@@ -25,6 +25,7 @@ public final class BulkDistributionScreen extends net.minecraft.client.gui.scree
     private final SlotButton[] slots = new SlotButton[InventorySelection.SLOTS];
     private final UiTransition entrance = new UiTransition();
     private long selected;
+    private ItemStack tooltip = ItemStack.EMPTY;
     private int anchor = -1;
     private int furnaceCount;
     private int left;
@@ -54,7 +55,7 @@ public final class BulkDistributionScreen extends net.minecraft.client.gui.scree
             if (count == 0) PlayerFeedback.actionBar(mc.player, Component.translatable("message.furnacedistributor.no_furnaces"));
             return;
         }
-        mc.gui.setScreen(new BulkDistributionScreen(mc, first, second, count));
+        mc.setScreen(new BulkDistributionScreen(mc, first, second, count));
     }
 
     private BulkDistributionScreen(Minecraft mc, BlockPos first, BlockPos second, int count) {
@@ -81,7 +82,7 @@ public final class BulkDistributionScreen extends net.minecraft.client.gui.scree
             }
         }
         matching = addRenderableWidget(Button.builder(Component.translatable("bulk.furnacedistributor.matching"), button -> {
-            selected = InventorySelection.matching(selected, anchor, player.getInventory().getNonEquipmentItems()::get);
+            selected = InventorySelection.matching(selected, anchor, player.getInventory().items::get);
             refresh();
         }).bounds(left + 8, gridTop + 90, panelWidth - 16, 20).build());
         int half = (panelWidth - 20) / 2;
@@ -109,7 +110,7 @@ public final class BulkDistributionScreen extends net.minecraft.client.gui.scree
         for (int slot = 0; slot < slots.length; slot++) if (slots[slot].stack.isEmpty()) intent &= ~(1L << slot);
         if (intent == 0) { refresh(); return; }
         confirm.active = false;
-        ModNetworking.sendBulk(new BulkDistributePacket(first, second, intent, level.dimension().identifier()));
+        ModNetworking.sendBulk(new BulkDistributePacket(first, second, intent, level.dimension().location()));
         onClose();
     }
 
@@ -117,7 +118,7 @@ public final class BulkDistributionScreen extends net.minecraft.client.gui.scree
         long total = 0;
         int stackCount = 0;
         for (int slot = 0; slot < slots.length; slot++) {
-            ItemStack stack = player.getInventory().getNonEquipmentItems().get(slot);
+            ItemStack stack = player.getInventory().items.get(slot);
             if (stack.isEmpty()) selected &= ~(1L << slot);
             SlotButton button = slots[slot];
             boolean chosen = (selected & (1L << slot)) != 0;
@@ -149,17 +150,20 @@ public final class BulkDistributionScreen extends net.minecraft.client.gui.scree
 
     @Override public boolean isPauseScreen() { return false; }
 
-    @Override public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
+    @Override public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
+        renderBackground(graphics);
+        tooltip = ItemStack.EMPTY;
         float alpha = entrance.update(1, Util.getMillis(), ClientConfig.get().enableUiAnimations ? 180 : 0, true);
-        graphics.fill(left, top, left + panelWidth, top + panelHeight, ARGB.multiplyAlpha(0xE0202020, alpha));
-        graphics.fill(left, top, left + 2, top + panelHeight, ARGB.multiplyAlpha(0xFF55FF55, alpha));
-        graphics.centeredText(font, title, width / 2, top + 8, 0xFFFFFFFF);
-        graphics.textWithWordWrap(font, summary, left + 8, top + 23, panelWidth - 16, 0xFFDDDDDD);
-        graphics.textWithWordWrap(font, Component.translatable("bulk.furnacedistributor.hint"),
+        graphics.fill(left, top, left + panelWidth, top + panelHeight, Colors.multiplyAlpha(0xE0202020, alpha));
+        graphics.fill(left, top, left + 2, top + panelHeight, Colors.multiplyAlpha(0xFF55FF55, alpha));
+        graphics.drawCenteredString(font, title, width / 2, top + 8, 0xFFFFFFFF);
+        graphics.drawWordWrap(font, summary, left + 8, top + 23, panelWidth - 16, 0xFFDDDDDD);
+        graphics.drawWordWrap(font, Component.translatable("bulk.furnacedistributor.hint"),
                 left + 8, top + 44, panelWidth - 16, 0xFFAAAAAA);
-        if (!confirm.active) graphics.centeredText(font, Component.translatable("bulk.furnacedistributor.no_selection"),
+        if (!confirm.active) graphics.drawCenteredString(font, Component.translatable("bulk.furnacedistributor.no_selection"),
                 width / 2, top + panelHeight - 13, 0xFFAAAAAA);
-        super.extractRenderState(graphics, mouseX, mouseY, partialTick);
+        super.render(graphics, mouseX, mouseY, partialTick);
+        if (!tooltip.isEmpty()) graphics.renderTooltip(font, tooltip, mouseX, mouseY);
     }
 
     private final class SlotButton extends Button {
@@ -176,15 +180,19 @@ public final class BulkDistributionScreen extends net.minecraft.client.gui.scree
             }, DEFAULT_NARRATION);
         }
 
-        @Override protected void extractContents(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
-            extractDefaultSprite(graphics);
+        /** The message is the slot's narration ("Slot 10: Empty"); 1.20.1 buttons would draw it over the item. */
+        @Override public void renderString(GuiGraphics graphics, net.minecraft.client.gui.Font font, int color) { }
+
+        @Override protected void renderWidget(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
+            super.renderWidget(graphics, mouseX, mouseY, partialTick);
             float alpha = highlight.update(chosen ? 1 : 0, Util.getMillis(), ClientConfig.get().enableUiAnimations ? 160 : 0, false);
             if (alpha > 0) graphics.fill(getX() + 1, getY() + 1, getX() + 19, getY() + 19,
-                    ARGB.multiplyAlpha(0x8055FF55, alpha));
+                    Colors.multiplyAlpha(0x8055FF55, alpha));
             if (!stack.isEmpty()) {
-                graphics.item(stack, getX() + 2, getY() + 2);
-                graphics.itemDecorations(font, stack, getX() + 2, getY() + 2);
-                if (isHovered() || isFocused()) graphics.setTooltipForNextFrame(font, stack, mouseX, mouseY);
+                graphics.renderItem(stack, getX() + 2, getY() + 2);
+                graphics.renderItemDecorations(font, stack, getX() + 2, getY() + 2);
+                // Drawn by the screen after all widgets, so later slots never cover it.
+                if (isHovered()) tooltip = stack;
             }
             // A persistent corner mark makes selection clear even when motion is disabled or just starting.
             if (chosen) graphics.fill(getX() + 1, getY() + 1, getX() + 4, getY() + 4, 0xFF55FF55);

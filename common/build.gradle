@@ -6,10 +6,10 @@ dependencies {
     // We depend on Fabric Loader here to use the Fabric @Environment annotations,
     // which get remapped to the correct annotations on each platform.
     // Do NOT use other classes from Fabric Loader.
-    implementation "net.fabricmc:fabric-loader:$rootProject.fabric_loader_version"
+    modImplementation "net.fabricmc:fabric-loader:$rootProject.fabric_loader_version"
 
     // Shared multiloader APIs.
-    implementation "dev.architectury:architectury:$rootProject.architectury_api_version"
+    modImplementation "dev.architectury:architectury:$rootProject.architectury_api_version"
 }
 
 sourceSets {
@@ -26,9 +26,6 @@ tasks.register('regressionTest', JavaExec) {
     mainClass = 'com.thonyy.furnacedistributor.logic.RegressionChecks'
     workingDir = layout.buildDirectory.dir('regression-run').get().asFile
     doFirst { workingDir.mkdirs() }
-    javaLauncher = javaToolchains.launcherFor {
-        languageVersion = JavaLanguageVersion.of(25)
-    }
     args rootProject.projectDir.absolutePath
 }
 

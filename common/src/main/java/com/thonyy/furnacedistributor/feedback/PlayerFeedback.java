@@ -24,7 +24,7 @@ public final class PlayerFeedback {
             if (!RECENT.computeIfAbsent(player, ignored -> new FeedbackThrottle())
                     .shouldShow(message, player.tickCount, overlay)) return;
         }
-        if (overlay) player.sendOverlayMessage(message);
+        if (overlay) player.displayClientMessage(message, true);
         else player.sendSystemMessage(message);
     }
 

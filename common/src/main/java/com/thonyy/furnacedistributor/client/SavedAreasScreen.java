@@ -1,16 +1,17 @@
 package com.thonyy.furnacedistributor.client;
 
+import net.minecraft.util.Mth;
 import com.thonyy.furnacedistributor.feedback.PlayerFeedback;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.network.chat.Component;
-import net.minecraft.util.ARGB;
-import net.minecraft.util.Util;
+
+import net.minecraft.Util;
 
 import java.util.List;
 
@@ -43,7 +44,7 @@ public final class SavedAreasScreen extends Screen {
     /** {@code parent} is the screen Done returns to (the menu), or null to return to the game. */
     public static void open(Minecraft mc, Screen parent) {
         if (mc.level == null || SavedAreas.scopeKey(mc) == null) return;
-        mc.gui.setScreen(new SavedAreasScreen(mc.level, parent));
+        mc.setScreen(new SavedAreasScreen(mc.level, parent));
     }
 
     private SavedAreasScreen(ClientLevel level, Screen parent) {
@@ -53,7 +54,7 @@ public final class SavedAreasScreen extends Screen {
     }
 
     @Override public void onClose() {
-        minecraft.gui.setScreen(parent);
+        minecraft.setScreen(parent);
     }
 
     @Override protected void init() {
@@ -119,7 +120,7 @@ public final class SavedAreasScreen extends Screen {
     private void use() {
         SavedAreas.Area area = SavedAreas.use(selected);
         if (area == null) return;
-        minecraft.gui.setScreen(null);
+        minecraft.setScreen(null);
         FurnaceSelectionHandler.showConfirmedArea();
         PlayerFeedback.actionBar(minecraft.player, Component.translatable("message.furnacedistributor.area_activated",
                 area.name, area.furnaces).withStyle(ChatFormatting.GREEN));
@@ -157,7 +158,7 @@ public final class SavedAreasScreen extends Screen {
     }
 
     private void turn(int direction) {
-        page = Math.clamp(page + direction, 0, pages() - 1);
+        page = Mth.clamp(page + direction, 0, pages() - 1);
         refresh();
     }
 
@@ -165,7 +166,7 @@ public final class SavedAreasScreen extends Screen {
         areas = SavedAreas.list();
         if (selected >= areas.size()) selected = -1;
         deleteArmed = false;
-        page = Math.clamp(page, 0, pages() - 1);
+        page = Mth.clamp(page, 0, pages() - 1);
         refresh();
     }
 
@@ -217,26 +218,27 @@ public final class SavedAreasScreen extends Screen {
 
     @Override public void tick() {
         // A world or dimension change means this list no longer applies.
-        if (minecraft.level != level || minecraft.player == null || !minecraft.player.isAlive()) minecraft.gui.setScreen(null);
+        if (minecraft.level != level || minecraft.player == null || !minecraft.player.isAlive()) minecraft.setScreen(null);
     }
 
     @Override public boolean isPauseScreen() { return false; }
 
-    @Override public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
+    @Override public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
+        renderBackground(graphics);
         float alpha = entrance.update(1, Util.getMillis(), ClientConfig.get().enableUiAnimations ? 180 : 0, true);
-        graphics.fill(left, top, left + panelWidth, top + panelHeight, ARGB.multiplyAlpha(0xE0202020, alpha));
-        graphics.fill(left, top, left + 2, top + panelHeight, ARGB.multiplyAlpha(0xFFFFAA00, alpha));
-        graphics.centeredText(font, title, width / 2, top + 8, 0xFFFFFFFF);
-        graphics.textWithWordWrap(font, currentSummary(), left + 8, top + 22, panelWidth - 16, 0xFFDDDDDD);
+        graphics.fill(left, top, left + panelWidth, top + panelHeight, Colors.multiplyAlpha(0xE0202020, alpha));
+        graphics.fill(left, top, left + 2, top + panelHeight, Colors.multiplyAlpha(0xFFFFAA00, alpha));
+        graphics.drawCenteredString(font, title, width / 2, top + 8, 0xFFFFFFFF);
+        graphics.drawWordWrap(font, currentSummary(), left + 8, top + 22, panelWidth - 16, 0xFFDDDDDD);
         if (areas.isEmpty()) {
-            graphics.textWithWordWrap(font, Component.translatable("areas.furnacedistributor.empty"),
+            graphics.drawWordWrap(font, Component.translatable("areas.furnacedistributor.empty"),
                     left + 8, top + 76, panelWidth - 16, 0xFFAAAAAA);
         }
         if (pages() > 1) {
-            graphics.centeredText(font, Component.translatable("areas.furnacedistributor.page", page + 1, pages()),
+            graphics.drawCenteredString(font, Component.translatable("areas.furnacedistributor.page", page + 1, pages()),
                     width / 2, top + 168, 0xFFAAAAAA);
         }
-        super.extractRenderState(graphics, mouseX, mouseY, partialTick);
-        if (!status.getString().isEmpty()) graphics.centeredText(font, status, width / 2, top + 236, statusColor);
+        super.render(graphics, mouseX, mouseY, partialTick);
+        if (!status.getString().isEmpty()) graphics.drawCenteredString(font, status, width / 2, top + 236, statusColor);
     }
 }

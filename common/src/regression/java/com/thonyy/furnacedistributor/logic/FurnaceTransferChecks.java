@@ -2,7 +2,6 @@ package com.thonyy.furnacedistributor.logic;
 
 import com.thonyy.furnacedistributor.furnace.*;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.Container;
@@ -30,11 +29,11 @@ final class FurnaceTransferChecks {
         check(FurnaceTransfer.capacity(new ItemStack(Items.COBBLESTONE, 64), stack, 64) == 0, "full input");
         check(FurnaceTransfer.capacity(new ItemStack(Items.IRON_ORE, 32), stack, 64) == 0, "incompatible input");
         ItemStack named = stack.copy();
-        named.set(DataComponents.CUSTOM_NAME, Component.literal("components"));
+        named.setHoverName(Component.literal("components"));
         check(FurnaceTransfer.capacity(named, stack, 64) == 0, "components cannot mix");
         check(FurnaceTransfer.capacity(ItemStack.EMPTY, new ItemStack(Items.ENDER_PEARL), 64) == 16, "item limit");
-        stack.set(DataComponents.MAX_STACK_SIZE, 8);
-        check(FurnaceTransfer.capacity(new ItemStack(Items.COBBLESTONE, 12), stack, 64) == 0, "component stack limit");
+        check(FurnaceTransfer.capacity(new ItemStack(Items.ENDER_PEARL, 12), new ItemStack(Items.ENDER_PEARL), 64) == 4,
+                "item stack limit counts existing items");
         check(FurnaceTransfer.capacity(ItemStack.EMPTY, named, 16) == 16, "container limit");
 
         FurnaceBlockEntity vanilla = new FurnaceBlockEntity(BlockPos.ZERO, Blocks.FURNACE.defaultBlockState());
@@ -72,7 +71,7 @@ final class FurnaceTransferChecks {
         check(FurnaceTransfer.insert(fixture.target, inputs, 12, source, null) == 12 && source.isEmpty(), "named inserts");
         for (int slot = 0; slot < 3; slot++) {
             check(fixture.inventory.getItem(slot).getCount() == 4
-                    && ItemStack.isSameItemSameComponents(named, fixture.inventory.getItem(slot)), "preserve components");
+                    && ItemStack.isSameItemSameTags(named, fixture.inventory.getItem(slot)), "preserve components");
         }
         fixture.inventory.getItem(0).shrink(1);
         check(fixture.inventory.getItem(1).getCount() == 4 && named.getCount() == 64, "no shared mutable stacks");
@@ -86,15 +85,15 @@ final class FurnaceTransferChecks {
         check(fixture.inventory.getItem(0).is(Items.IRON_ORE), "never overwrite changed input");
 
         fixture = new Fixture();
-        Inventory player = new Inventory(null, new net.minecraft.world.entity.EntityEquipment());
+        Inventory player = new Inventory(null);
         for (int slot = 3; slot < 6; slot++) fixture.inventory.setItem(slot, named.copyWithCount(slot));
         FurnaceTransfer.Collected collected = FurnaceTransfer.collect(fixture.target, player);
         check(collected.count() == 12 && !collected.remaining(), "all factory outputs collected");
-        check(player.getNonEquipmentItems().getFirst().getCount() == 12 && ItemStack.isSameItemSameComponents(player.getNonEquipmentItems().getFirst(), named),
+        check(player.items.get(0).getCount() == 12 && ItemStack.isSameItemSameTags(player.items.get(0), named),
                 "output components preserved");
         check(FurnaceTransfer.collect(fixture.target, player).count() == 0, "repeat collection cannot duplicate");
 
-        for (int i = 0; i < player.getNonEquipmentItems().size(); i++) player.getNonEquipmentItems().set(i, new ItemStack(Items.STONE, 64));
+        for (int i = 0; i < player.items.size(); i++) player.items.set(i, new ItemStack(Items.STONE, 64));
         fixture.inventory.setItem(3, named.copyWithCount(80));
         fixture.inventory.setItem(4, named.copyWithCount(5));
         // Bypass SimpleContainer.setItem's clamp to represent an upstream oversized output.
@@ -102,7 +101,7 @@ final class FurnaceTransferChecks {
         collected = FurnaceTransfer.collect(fixture.target, player);
         check(collected.count() == 0 && collected.remaining() && fixture.inventory.getItem(3).getCount() == 80,
                 "full inventory preserves exact outputs");
-        player.getNonEquipmentItems().set(0, named.copyWithCount(60));
+        player.items.set(0, named.copyWithCount(60));
         collected = FurnaceTransfer.collect(fixture.target, player);
         check(collected.count() == 4 && collected.remaining() && fixture.inventory.getItem(3).getCount() == 76
                 && fixture.inventory.getItem(4).getCount() == 5, "oversized partial remainder is never clamped/lost");
@@ -111,7 +110,7 @@ final class FurnaceTransferChecks {
         fixture = new Fixture();
         source = new ItemStack(Items.COAL, 64);
         inputs = FurnaceTransfer.inputs(fixture.target, source, true, null);
-        source.set(DataComponents.CUSTOM_NAME, Component.literal("changed after planning"));
+        source.setHoverName(Component.literal("changed after planning"));
         check(FurnaceTransfer.insert(fixture.target, inputs, 64, source, null) == 0 && source.getCount() == 64
                 && fixture.inventory.isEmpty(), "changed source components cancel stale plan");
         source = new ItemStack(Items.CHARCOAL, 64);
