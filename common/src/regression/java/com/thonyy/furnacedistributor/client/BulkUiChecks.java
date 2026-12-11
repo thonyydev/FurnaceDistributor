@@ -99,6 +99,9 @@ public final class BulkUiChecks {
             summary = (TranslatableContents) ((Component) get(screen, "summary")).getContents();
             check(java.util.Arrays.equals(summary.getArgs(), new Object[]{12L, 1, 32}) && slots[9].getMessage().getString().contains("12"),
                     "live inventory changes update the visible quantity and narration");
+            check(Class.forName(BulkDistributionScreen.class.getName() + "$SlotButton").getDeclaredMethod("renderString",
+                    net.minecraft.client.gui.GuiGraphics.class, net.minecraft.client.gui.Font.class, int.class) != null,
+                    "slot narration text is never drawn over the item");
             check(KeyBindings.BULK_KEY.getDefaultKey().getValue() == com.mojang.blaze3d.platform.InputConstants.KEY_B, "bulk default key is B");
             var key = KeyBindings.BULK_KEY;
             try {

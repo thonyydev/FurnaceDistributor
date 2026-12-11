@@ -180,6 +180,9 @@ public final class BulkDistributionScreen extends net.minecraft.client.gui.scree
             }, DEFAULT_NARRATION);
         }
 
+        /** The message is the slot's narration ("Slot 10: Empty"); 1.20.1 buttons would draw it over the item. */
+        @Override public void renderString(GuiGraphics graphics, net.minecraft.client.gui.Font font, int color) { }
+
         @Override protected void renderWidget(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
             super.renderWidget(graphics, mouseX, mouseY, partialTick);
             float alpha = highlight.update(chosen ? 1 : 0, Util.getMillis(), ClientConfig.get().enableUiAnimations ? 160 : 0, false);
