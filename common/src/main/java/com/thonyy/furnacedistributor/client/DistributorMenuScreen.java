@@ -109,12 +109,12 @@ public final class DistributorMenuScreen extends Screen {
 
     @Override public boolean isPauseScreen() { return false; }
 
-    @Override public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
+    @Override public void extractRenderState(GuiGraphicsExtractor graphics) {
         float alpha = entrance.update(1, Util.getMillis(), ClientConfig.get().enableUiAnimations ? 180 : 0, true);
         graphics.fill(left, top, left + panelWidth, top + panelHeight, ARGB.multiplyAlpha(0xE0202020, alpha));
         graphics.fill(left, top, left + 2, top + panelHeight, ARGB.multiplyAlpha(0xFF55FFFF, alpha));
         graphics.centeredText(font, title, width / 2, top + 8, 0xFFFFFFFF);
         graphics.textWithWordWrap(font, summary(), left + 8, top + 22, panelWidth - 16, 0xFFDDDDDD);
-        super.extractRenderState(graphics, mouseX, mouseY, partialTick);
+        super.extractRenderState(graphics);
     }
 }

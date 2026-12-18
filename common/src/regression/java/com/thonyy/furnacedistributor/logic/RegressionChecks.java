@@ -560,7 +560,7 @@ public final class RegressionChecks {
                     StringBuilder resultText = new StringBuilder();
                     for (Component line : resultLines) {
                         check(splitter.stringWidth(line) <= width, "distribution result fits available Action Bar width");
-                        line.visit((style, part) -> {
+                        line.visitUnbounded((style, part) -> {
                             check(style.getColor().getValue() == 0xFFFF55, "Action Bar preserves result severity");
                             resultText.append(part);
                             return java.util.Optional.empty();
@@ -579,7 +579,7 @@ public final class RegressionChecks {
             new org.objectweb.asm.ClassReader(input).accept(target, 0);
         }
         var method = target.methods.stream().filter(value -> value.name.equals("extractOverlayMessage")
-                && value.desc.equals("(Lnet/minecraft/client/gui/GuiGraphicsExtractor;Lnet/minecraft/client/DeltaTracker;)V"))
+                && value.desc.equals("(Lnet/minecraft/client/gui/GuiGraphicsExtractor;)V"))
                 .findFirst().orElseThrow();
         int calls = 0;
         for (var instruction : method.instructions) {
@@ -587,7 +587,7 @@ public final class RegressionChecks {
                     && call.owner.equals("net/minecraft/client/gui/GuiGraphicsExtractor") && call.name.equals("textWithBackdrop")
                     && call.desc.equals("(Lnet/minecraft/client/gui/Font;Lnet/minecraft/network/chat/Component;IIII)V")) calls++;
         }
-        check(calls == 1, "Action Bar mixin invocation matches the actual Minecraft 26.3 bytecode");
+        check(calls == 1, "Action Bar mixin invocation matches the actual Minecraft 26.4 bytecode");
         var isResult = com.thonyy.furnacedistributor.mixin.DistributionActionBarMixin.class
                 .getDeclaredMethod("isDistributionResult", Component.class);
         isResult.setAccessible(true);

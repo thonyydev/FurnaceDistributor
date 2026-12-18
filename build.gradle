@@ -96,7 +96,8 @@ publishMods {
         accessToken = providers.environmentVariable('CURSEFORGE_API_KEY')
         projectId = '1423079'
         projectSlug = 'furnace-distributor'
-        minecraftVersions.add(rootProject.minecraft_version)
+        // Every Minecraft version the jar declares support for (see fabric.mod.json / neoforge.mods.toml).
+        minecraftVersions.addAll(rootProject.supported_minecraft_versions.split(',').collect { it.trim() })
         client = true
         server = true
     }

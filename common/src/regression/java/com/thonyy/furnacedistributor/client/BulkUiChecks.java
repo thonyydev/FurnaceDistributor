@@ -46,7 +46,7 @@ public final class BulkUiChecks {
                         @Override public boolean has(String key) { return strings.has(key); }
                         @Override public boolean isDefaultRightToLeft() { return false; }
                         @Override public net.minecraft.util.FormattedCharSequence getVisualOrder(net.minecraft.network.chat.FormattedText text) {
-                            return net.minecraft.util.FormattedCharSequence.forward(text.getString(), net.minecraft.network.chat.Style.EMPTY);
+                            return net.minecraft.util.FormattedCharSequence.forward(text.getString(Integer.MAX_VALUE), net.minecraft.network.chat.Style.EMPTY);
                         }
                     });
                     for (int[] size : new int[][]{{320, 240}, {360, 240}, {854, 480}}) {
@@ -98,8 +98,8 @@ public final class BulkUiChecks {
             var key = KeyBindings.BULK_KEY;
             try {
                 key.setKey(com.mojang.blaze3d.platform.InputConstants.Type.KEYBOARD.getOrCreate(com.mojang.blaze3d.platform.InputConstants.KEY_G));
-                check(key.matches(new net.minecraft.client.input.KeyEvent(com.mojang.blaze3d.platform.InputConstants.KEY_G, 0, 0))
-                        && !key.matches(new net.minecraft.client.input.KeyEvent(com.mojang.blaze3d.platform.InputConstants.KEY_B, 0, 0)),
+                check(key.matches(new net.minecraft.client.input.KeyEvent(com.mojang.blaze3d.platform.InputConstants.KEY_G, 0, 0, false))
+                        && !key.matches(new net.minecraft.client.input.KeyEvent(com.mojang.blaze3d.platform.InputConstants.KEY_B, 0, 0, false)),
                         "bulk binding supports another keyboard key without retaining B");
                 key.setKey(com.mojang.blaze3d.platform.InputConstants.UNKNOWN);
                 check(key.isUnbound(), "bulk binding can be unassigned");

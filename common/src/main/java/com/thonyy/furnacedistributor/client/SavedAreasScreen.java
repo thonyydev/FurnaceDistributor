@@ -182,8 +182,8 @@ public final class SavedAreasScreen extends Screen {
         for (int row = 0; row < ROWS; row++) {
             int index = page * ROWS + row;
             Button button = rows[row];
-            button.visible = index < areas.size();
-            if (!button.visible) continue;
+            button.setVisible(index < areas.size());
+            if (!button.isVisible()) continue;
             SavedAreas.Area area = areas.get(index);
             Component label = Component.translatable(area.chest == null ? "areas.furnacedistributor.row"
                     : "areas.furnacedistributor.row_chest", area.name, area.furnaces);
@@ -191,7 +191,8 @@ public final class SavedAreasScreen extends Screen {
         }
         previous.active = page > 0;
         next.active = page < pages() - 1;
-        previous.visible = next.visible = pages() > 1;
+        previous.setVisible(pages() > 1);
+        next.setVisible(pages() > 1);
         boolean chosen = selected >= 0 && selected < areas.size();
         save.active = FurnaceSelectionHandler.hasConfirmedArea() && SavedAreas.cleanName(name.getValue()) != null;
         use.active = chosen;
@@ -222,7 +223,7 @@ public final class SavedAreasScreen extends Screen {
 
     @Override public boolean isPauseScreen() { return false; }
 
-    @Override public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
+    @Override public void extractRenderState(GuiGraphicsExtractor graphics) {
         float alpha = entrance.update(1, Util.getMillis(), ClientConfig.get().enableUiAnimations ? 180 : 0, true);
         graphics.fill(left, top, left + panelWidth, top + panelHeight, ARGB.multiplyAlpha(0xE0202020, alpha));
         graphics.fill(left, top, left + 2, top + panelHeight, ARGB.multiplyAlpha(0xFFFFAA00, alpha));
@@ -236,7 +237,7 @@ public final class SavedAreasScreen extends Screen {
             graphics.centeredText(font, Component.translatable("areas.furnacedistributor.page", page + 1, pages()),
                     width / 2, top + 168, 0xFFAAAAAA);
         }
-        super.extractRenderState(graphics, mouseX, mouseY, partialTick);
+        super.extractRenderState(graphics);
         if (!status.getString().isEmpty()) graphics.centeredText(font, status, width / 2, top + 236, statusColor);
     }
 }
