@@ -149,7 +149,7 @@ public final class BulkDistributionScreen extends net.minecraft.client.gui.scree
 
     @Override public boolean isPauseScreen() { return false; }
 
-    @Override public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
+    @Override public void extractRenderState(GuiGraphicsExtractor graphics) {
         float alpha = entrance.update(1, Util.getMillis(), ClientConfig.get().enableUiAnimations ? 180 : 0, true);
         graphics.fill(left, top, left + panelWidth, top + panelHeight, ARGB.multiplyAlpha(0xE0202020, alpha));
         graphics.fill(left, top, left + 2, top + panelHeight, ARGB.multiplyAlpha(0xFF55FF55, alpha));
@@ -159,7 +159,7 @@ public final class BulkDistributionScreen extends net.minecraft.client.gui.scree
                 left + 8, top + 44, panelWidth - 16, 0xFFAAAAAA);
         if (!confirm.active) graphics.centeredText(font, Component.translatable("bulk.furnacedistributor.no_selection"),
                 width / 2, top + panelHeight - 13, 0xFFAAAAAA);
-        super.extractRenderState(graphics, mouseX, mouseY, partialTick);
+        super.extractRenderState(graphics);
     }
 
     private final class SlotButton extends Button {
@@ -176,7 +176,7 @@ public final class BulkDistributionScreen extends net.minecraft.client.gui.scree
             }, DEFAULT_NARRATION);
         }
 
-        @Override protected void extractContents(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
+        @Override protected void extractContents(GuiGraphicsExtractor graphics) {
             extractDefaultSprite(graphics);
             float alpha = highlight.update(chosen ? 1 : 0, Util.getMillis(), ClientConfig.get().enableUiAnimations ? 160 : 0, false);
             if (alpha > 0) graphics.fill(getX() + 1, getY() + 1, getX() + 19, getY() + 19,
@@ -184,7 +184,7 @@ public final class BulkDistributionScreen extends net.minecraft.client.gui.scree
             if (!stack.isEmpty()) {
                 graphics.item(stack, getX() + 2, getY() + 2);
                 graphics.itemDecorations(font, stack, getX() + 2, getY() + 2);
-                if (isHovered() || isFocused()) graphics.setTooltipForNextFrame(font, stack, mouseX, mouseY);
+                if (isHovered() || isFocused()) graphics.setTooltipForNextFrame(font, stack, graphics.mouseX(), graphics.mouseY());
             }
             // A persistent corner mark makes selection clear even when motion is disabled or just starting.
             if (chosen) graphics.fill(getX() + 1, getY() + 1, getX() + 4, getY() + 4, 0xFF55FF55);

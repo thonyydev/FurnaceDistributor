@@ -2,8 +2,8 @@
 
 **Spend less time managing furnaces and more time playing Minecraft.**
 
-[![Version](https://img.shields.io/badge/Version-4.1.0-2374AB?style=flat-square)](https://github.com/thonyydev/FurnaceDistributor/releases)
-![Minecraft](https://img.shields.io/badge/Minecraft-26.3-62B47A?style=flat-square)
+[![Version](https://img.shields.io/badge/Version-4.1.1-2374AB?style=flat-square)](https://github.com/thonyydev/FurnaceDistributor/releases)
+![Minecraft](https://img.shields.io/badge/Minecraft-26.4-62B47A?style=flat-square)
 ![Loaders](https://img.shields.io/badge/Loaders-Fabric%20%7C%20NeoForge-7E64A5?style=flat-square)
 ![Java](https://img.shields.io/badge/Java-25-DB7931?style=flat-square)
 ![Languages](https://img.shields.io/badge/Languages-12-39988B?style=flat-square)
@@ -14,9 +14,9 @@
 
 **Furnace Distributor** is a quality-of-life Minecraft mod that makes managing multiple furnaces faster, easier, and much less repetitive. Instead of opening every furnace one by one, select an area and let the mod distribute items or collect finished outputs from all supported furnaces inside it.
 
-It supports **Fabric** and **NeoForge**, with optional **Iron Furnaces integration on NeoForge**.
+It supports **Fabric** and **NeoForge**. On NeoForge it also integrates with **Iron Furnaces** in Minecraft versions where that mod is available.
 
-> **This README documents Furnace Distributor 4.1.0 for Minecraft 26.3.** For older Minecraft versions, use the matching release or version branch.
+> **This README documents Furnace Distributor 4.1.1 for Minecraft 26.4 and 26.4.1.** For older Minecraft versions, use the matching release or version branch.
 
 ## See It in Action
 
@@ -29,6 +29,10 @@ Four quick demonstrations of the main features. All animations are hosted on Cur
 | ![Reusing a previously selected furnace area](https://media.forgecdn.net/attachments/2041/373/distributesavedarea-webp.webp) | ![Collecting finished items directly into the player inventory](https://media.forgecdn.net/attachments/2041/375/collectitems-webp.webp) |
 
 > **About collection:** Press `C` to collect finished outputs from the saved area. Items transfer directly into your inventory rather than flying through the world, so the change happens almost instantly in the demonstration.
+
+## What's New in 4.1.1
+
+- **Minecraft 26.4** — Updated for Minecraft 26.4 and 26.4.1 on Fabric and NeoForge, with every 4.1.0 feature included. Iron Furnaces has no 26.4 release yet, so its integration is not available on this version.
 
 ## What's New in 4.1.0
 
@@ -174,6 +178,8 @@ The mod checks whether an item has a valid recipe for the corresponding furnace 
 
 ### Iron Furnaces · NeoForge Only
 
+> Iron Furnaces has no release for Minecraft 26.4 yet. This integration is available in the Furnace Distributor releases for Minecraft versions that Iron Furnaces supports.
+
 On **NeoForge**, Furnace Distributor optionally integrates with compatible versions of **Iron Furnaces**:
 
 | Mode | Supported behavior |
@@ -256,35 +262,35 @@ Built-in translations are available for **12 languages**:
 
 ## Requirements
 
-The **4.1.0 release for Minecraft 26.3** requires **Java 25**.
+The **4.1.1 release for Minecraft 26.4** requires **Java 25**.
 
 | Dependency | Fabric | NeoForge |
 | --- | --- | --- |
-| Minecraft | `26.3` | `26.3` |
+| Minecraft | `26.4`, `26.4.1` | `26.4`, `26.4.1` |
 | Java | `25` | `25` |
 | Mod loader | Fabric Loader | NeoForge |
 | Architectury API | Required | Required |
 | Fabric API | Required | — |
 | Mod Menu | Optional | — |
-| Iron Furnaces | — | Optional, compatible 26.3 build |
+| Iron Furnaces | — | Not available for 26.4 yet |
 
-Install the dependency versions matching your Minecraft version and loader. Iron Furnaces integration is available **only on NeoForge**.
+Install the dependency versions matching your Minecraft version and loader. Iron Furnaces integration is available **only on NeoForge**, and Iron Furnaces itself has no release for Minecraft 26.4 yet.
 
 ## Installation
 
-1. Install **Minecraft Java Edition 26.3** and use **Java 25**.
+1. Install **Minecraft Java Edition 26.4** or **26.4.1** and use **Java 25**.
 2. Install the matching **Fabric** or **NeoForge** loader.
 3. Install **Architectury API** for your loader, plus **Fabric API** if using Fabric.
 4. Download the corresponding Furnace Distributor JAR from [CurseForge](https://www.curseforge.com/minecraft/mc-mods/furnace-distributor) or [GitHub Releases](https://github.com/thonyydev/FurnaceDistributor/releases).
-5. Optionally add **Mod Menu** on Fabric or a compatible **Iron Furnaces** version on NeoForge.
+5. Optionally add **Mod Menu** on Fabric.
 6. Place the mod and its required dependencies in your Minecraft instance's `mods` folder.
 7. Launch Minecraft.
 
 Example release filenames:
 
 ```text
-furnacedistributor-fabric-4.1.0+26.3.jar
-furnacedistributor-neoforge-4.1.0+26.3.jar
+furnacedistributor-fabric-4.1.1+26.4.jar
+furnacedistributor-neoforge-4.1.1+26.4.jar
 ```
 
 Install **only the JAR for your loader**. Development (`-dev`) and source (`-sources`) JARs are not intended for normal installation.
@@ -296,7 +302,7 @@ Install **JDK 25**. Configure `JAVA_HOME` if necessary. Machine-specific Java pa
 ```bash
 git clone https://github.com/thonyydev/FurnaceDistributor.git
 cd FurnaceDistributor
-git switch 26.3
+git switch 26.4
 ```
 
 **Windows (PowerShell):**

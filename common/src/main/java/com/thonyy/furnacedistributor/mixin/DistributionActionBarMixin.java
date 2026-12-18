@@ -43,7 +43,7 @@ public abstract class DistributionActionBarMixin {
     private static List<Component> lines(Font font, Component message, int width) {
         return font.getSplitter().splitLines(message, width, Style.EMPTY).stream().<Component>map(part -> {
             var line = Component.empty();
-            part.visit((style, text) -> {
+            part.visitUnbounded((style, text) -> {
                 line.append(Component.literal(text).setStyle(style));
                 return Optional.empty();
             }, Style.EMPTY);

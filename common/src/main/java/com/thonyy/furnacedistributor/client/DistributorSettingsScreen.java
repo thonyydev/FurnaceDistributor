@@ -110,8 +110,8 @@ public final class DistributorSettingsScreen extends Screen {
     }
 
     @Override
-    public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
-        super.extractRenderState(graphics, mouseX, mouseY, partialTick);
+    public void extractRenderState(GuiGraphicsExtractor graphics) {
+        super.extractRenderState(graphics);
         graphics.centeredText(font, title, width / 2, Math.max(8, height / 2 - 128), 0xFFFFFFFF);
         if (saveFailed) {
             graphics.textWithWordWrap(font, Component.translatable("config.furnacedistributor.save_error"),

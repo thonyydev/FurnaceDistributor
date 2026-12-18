@@ -5,6 +5,7 @@ on:
   pull_request:
     branches:
       - main
+      - '26.4'
       - '26.3'
       - '26.2'
       - '1.21.1'
@@ -13,6 +14,7 @@ on:
   push:
     branches:
       - main
+      - '26.4'
       - '26.3'
       - '26.2'
       - '1.21.1'
@@ -44,7 +46,7 @@ jobs:
           BRANCH="${GITHUB_BASE_REF:-$GITHUB_REF_NAME}"
 
           case "$BRANCH" in
-            26.3|26.2)
+            26.4|26.3|26.2)
               JAVA_VERSION=25
               ;;
             1.21.1)
